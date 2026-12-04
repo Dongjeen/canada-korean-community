@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>캐나다 한인 커뮤니티 (데모)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+  :root{
+    --bg:#EDECE8; --surface:#FFFFFF; --canvas:#F7F6F3; --ink:#141416; --ink-2:#3F4046; --ink-3:#6E7076;
+    --line:#E8E6E0; --accent:#E83224; --accent-ink:#C81E12; --accent-soft:#FFF0ED; --gold:#8A6A1F;
+    --chip:#EFEFEA; --shadow:0 24px 60px rgba(20,20,22,.16),0 4px 16px rgba(20,20,22,.06); --tabbar:rgba(255,255,255,.94);
+    --radius:22px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0C0C0E; --surface:#1C1C1F; --canvas:#141416; --ink:#F7F6F3; --ink-2:#C9C9CE; --ink-3:#9A9AA1; --line:#2C2C30; --accent:#FF5A4A; --accent-ink:#FF8A7D; --accent-soft:#2E1B18; --gold:#D9B45B; --chip:#262629; --tabbar:rgba(24,24,27,.94); --shadow:0 24px 60px rgba(0,0,0,.55)}
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  button,select,input,textarea{font-family:inherit} button{cursor:pointer}
+  :focus-visible{outline:2.5px solid var(--accent);outline-offset:2px;border-radius:8px}
+  .frame{max-width:1180px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+  @media(min-width:900px){.frame{flex-direction:row;align-items:flex-start}}
+  .side{display:none}
+  @media(min-width:900px){
+    .side{display:block;width:340px;flex:none;position:sticky;top:0;height:100dvh;padding:44px 36px;overflow:auto}
+    .side h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:32px 0 12px;color:var(--ink-3);font-weight:800}
+    .side p{color:var(--ink-2);font-size:15px;line-height:1.65;margin:0 0 8px;font-weight:500}
+    .side .brandmark{display:flex;align-items:center;gap:12px}
+    .phonewrap{flex:1;display:flex;justify-content:center;padding:28px 24px 44px}
+  }
+  .phone{width:100%;max-width:440px;background:var(--canvas);display:flex;flex-direction:column;min-height:100dvh;position:relative}
+  @media(min-width:900px){.phone{min-height:0;height:calc(100dvh - 72px);border:1px solid rgba(0,0,0,.06);border-radius:36px;overflow:hidden;box-shadow:var(--shadow)}}
+  .scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+  @media(max-width:899px){.scroll{overflow:visible}.phone{min-height:100dvh}}
+  .leaf{width:38px;height:38px;flex:none}
+  .brandmark .bname{font-weight:900;font-size:20px;letter-spacing:-.03em;line-height:1.1}
+  .brandmark .bsub{font-size:12.5px;color:var(--ink-3);font-weight:600;letter-spacing:.01em}
+  .screen{display:none}.screen.on{display:block}
+
+  /* ===== Province picker — Dribbble-style grid ===== */
+  .pick-head{padding:28px 22px 4px}
+  .pick-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:26px}
+  .pick-brand{display:flex;flex-direction:column;align-items:flex-start}
+  .pick-brand .leaf-lg{width:54px;height:54px;margin-bottom:13px}
+  .pick-brand .bname{font-weight:900;font-size:25px;letter-spacing:-.035em;line-height:1.15}
+  .pick-brand .bsub{font-size:12.5px;color:var(--ink-3);font-weight:700;letter-spacing:.16em;margin-top:5px}
+  .pick-head h1{font-size:34px;line-height:1.12;letter-spacing:-.045em;margin:0;font-weight:900}
+  .pick-head h1 em{font-style:normal;color:var(--accent)}
+  .prov-list{padding:20px 18px 34px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .prov{position:relative;display:flex;flex-direction:column;justify-content:space-between;text-align:left;width:100%;min-height:168px;padding:18px;border:0;border-radius:26px;background:var(--pbg,#fff);color:#141416;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(20,20,22,.05);transition:transform .18s ease,box-shadow .18s ease}
+  .prov:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(20,20,22,.10)}
+  .prov:active{transform:scale(.98)}
+  .prov::after{content:"";position:absolute;width:96px;height:96px;border-radius:50%;right:-34px;top:-34px;background:rgba(255,255,255,.45)}
+  .prov-top{display:flex;align-items:flex-start;justify-content:space-between;position:relative;z-index:1}
+  .prov .pcode{font-size:30px;font-weight:900;letter-spacing:-.04em;line-height:1;color:var(--pacc,#141416)}
+  .prov .pen{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;opacity:.55;margin-top:5px}
+  .prov-bottom{position:relative;z-index:1;margin-top:22px}
+  .prov .pname{font-weight:800;font-size:17.5px;letter-spacing:-.025em;line-height:1.25;display:block}
+  .prov .pcities{font-size:12.5px;line-height:1.45;color:rgba(20,20,22,.62);font-weight:600;display:block;margin-top:4px}
+  .prov .go{width:30px;height:30px;border-radius:50%;background:#141416;color:#fff;display:flex;align-items:center;justify-content:center;flex:none;position:relative;z-index:1}
+  .prov.mine{box-shadow:inset 0 0 0 2px var(--accent)}
+  .mine-badge{font-size:11px;font-weight:800;color:#fff;background:var(--accent);padding:5px 9px;border-radius:999px;position:relative;z-index:2}
+  .prov.wide{grid-column:1/-1;min-height:118px}
+  .prov.wide .pcode{font-size:24px}
+  @media(prefers-color-scheme:dark){.prov{color:#141416}.prov .pcities{color:rgba(20,20,22,.62)}}
+
+  /* App header */
+  .appbar{position:sticky;top:0;z-index:30;background:var(--tabbar);backdrop-filter:blur(16px);padding:12px 16px 10px;display:flex;align-items:center;gap:10px}
+  .appbar .loc{display:flex;align-items:center;gap:9px;background:var(--ink);border:0;color:var(--surface);padding:9px 13px;min-height:48px;text-align:left;border-radius:999px}
+  .appbar .loc .lname{font-weight:800;font-size:15.5px;letter-spacing:-.02em;line-height:1.1}
+  .appbar .loc .lcity{font-size:11px;opacity:.72;display:block;font-weight:600}
+  .appbar .sp{flex:1}
+  .demo-tag{font-size:10.5px;font-weight:900;color:#141416;background:#FFD84D;border-radius:999px;padding:5px 9px;letter-spacing:.06em}
+  .searchbar{padding:14px 16px 2px}
+  .searchbar .box{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:0 16px;box-shadow:0 2px 10px rgba(20,20,22,.04)}
+  .searchbar input{flex:1;border:0;background:none;color:var(--ink);font-size:15.5px;min-height:50px;outline:none;min-width:0;font-weight:500}
+  .searchbar input::placeholder{color:var(--ink-3)}
+  .chips{display:flex;gap:8px;padding:14px 16px 8px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+  .chipbtn{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:9px 15px;font-size:14px;font-weight:700;min-height:42px}
+  .chipbtn.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+
+  /* Posts as cards — readability first */
+  .feed{padding:10px 16px 28px;display:flex;flex-direction:column;gap:12px}
+  .post{padding:18px;border:1px solid var(--line);border-radius:22px;cursor:pointer;background:var(--surface);width:100%;text-align:left;color:var(--ink);display:block;box-shadow:0 2px 12px rgba(20,20,22,.035)}
+  .post .meta{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-3);margin-bottom:9px;flex-wrap:wrap;font-weight:600}
+  .post .btag{font-weight:800;color:var(--accent-ink);background:var(--accent-soft);padding:4px 8px;border-radius:999px;font-size:11.5px}
+  .post .ptitle{font-size:17.5px;font-weight:800;letter-spacing:-.025em;line-height:1.38;margin:0 0 6px}
+  .post .pexcerpt{font-size:14.5px;line-height:1.6;color:var(--ink-2);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:500}
+  .post .stats{display:flex;gap:13px;margin-top:12px;font-size:12.5px;color:var(--ink-3);font-weight:600;align-items:center}
+  .post .price{color:var(--accent-ink);font-weight:900;font-size:14px;margin-left:auto}
+  .empty{padding:44px 20px;text-align:center;color:var(--ink-3);font-size:15px;line-height:1.6;background:var(--surface);border-radius:22px;border:1px dashed var(--line)}
+
+  /* News */
+  .news-sec{padding:20px 16px 4px}
+  .news-sec h3{font-size:19px;margin:0 0 3px;font-weight:900;letter-spacing:-.03em}
+  .news-sec .src{font-size:12.5px;color:var(--ink-3);margin:0 0 10px;font-weight:600}
+  .news-item{display:flex;gap:13px;padding:15px 16px;margin-bottom:10px;border:1px solid var(--line);border-radius:18px;background:var(--surface);text-decoration:none;color:var(--ink)}
+  .news-item .nrank{font-size:15px;font-weight:900;color:var(--accent-ink);width:20px;flex:none}
+  .news-item .ntitle{font-size:15px;font-weight:700;line-height:1.5;letter-spacing:-.015em}
+  .news-item .ndate{font-size:12px;color:var(--ink-3);margin-top:3px;font-weight:600}
+  .news-note{padding:14px 20px 28px;font-size:12.5px;line-height:1.6;color:var(--ink-3)}
+
+  /* Floating tab bar */
+  .tabbar{position:sticky;bottom:12px;z-index:30;background:var(--tabbar);backdrop-filter:blur(16px);border:1px solid var(--line);display:flex;margin:0 14px 12px;padding:6px;border-radius:999px;box-shadow:0 12px 32px rgba(20,20,22,.12)}
+  .tab{flex:1;background:none;border:0;color:var(--ink-3);display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;font-size:11px;font-weight:700;min-height:52px;border-radius:999px}
+  .tab.on{color:var(--surface);background:var(--ink)} .tab svg{width:22px;height:22px}
+  .fab{position:absolute;right:18px;bottom:92px;z-index:40;width:58px;height:58px;border-radius:50%;background:var(--accent);color:#fff;border:0;box-shadow:0 12px 28px rgba(232,50,36,.38);display:flex;align-items:center;justify-content:center}
+  .sheet{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:rgba(10,10,12,.52)}
+  .sheet.on{display:flex}
+  .sheet-card{background:var(--surface);width:100%;max-width:440px;max-height:92dvh;overflow-y:auto;border-radius:28px 28px 0 0;padding:8px 22px calc(22px + env(safe-area-inset-bottom))}
+  @media(min-width:700px){.sheet{align-items:center}.sheet-card{border-radius:28px;max-height:86dvh}}
+  .grab{width:40px;height:4px;border-radius:99px;background:var(--line);margin:8px auto 16px}
+  .sheet-card h2{font-size:21px;line-height:1.4;letter-spacing:-.025em;margin:6px 0 10px;font-weight:800}
+  .sheet-card .dmeta{font-size:13px;color:var(--ink-3);display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;font-weight:600}
+  .sheet-card .dbody{font-size:16px;line-height:1.75;white-space:pre-wrap;color:var(--ink)}
+  .like-row{display:flex;gap:8px;margin:18px 0 6px}
+  .like-btn{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:9px 17px;font-size:14px;font-weight:700;min-height:44px}
+  .like-btn.liked{color:var(--accent-ink);border-color:var(--accent);background:var(--accent-soft)}
+  .comments{border-top:1px solid var(--line);margin-top:12px;padding-top:14px}
+  .comments h4{margin:0 0 10px;font-size:15px}
+  .comment{padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.6}
+  .comment .cmeta{font-size:12.5px;color:var(--ink-3);margin-bottom:3px;font-weight:700}
+  .comment-form{display:flex;gap:8px;margin-top:14px}
+  .comment-form input{flex:1;border:1px solid var(--line);border-radius:999px;padding:0 15px;min-height:48px;background:var(--surface);color:var(--ink);font-size:15px;min-width:0}
+  .btn-primary{background:var(--ink);color:var(--surface);border:0;border-radius:999px;padding:0 20px;font-weight:800;font-size:15px;min-height:48px}
+  .btn-ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:0 17px;font-weight:700;font-size:15px;min-height:48px}
+  .form-row{margin-bottom:14px}.form-row label{display:block;font-size:13.5px;font-weight:800;margin-bottom:7px;color:var(--ink-2)}
+  .form-row input,.form-row select,.form-row textarea{width:100%;border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:16px;background:var(--surface);color:var(--ink);min-height:50px}
+  .form-row textarea{min-height:120px;resize:vertical;line-height:1.6}
+  .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);z-index:80;background:var(--ink);color:var(--surface);font-size:14px;font-weight:700;padding:12px 19px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:88vw;text-align:center}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .home-hero{margin:16px 16px 4px;background:#141416;color:#fff;border-radius:28px;padding:24px 22px;position:relative;overflow:hidden}
+  .home-hero::after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;background:#E83224;right:-52px;top:-62px;opacity:.95}
+  .home-hero::before{content:"";position:absolute;width:84px;height:84px;border-radius:50%;border:22px solid #FFD84D;right:28px;bottom:-58px;opacity:.9}
+  .home-hero .hh-kicker{font-size:11px;font-weight:900;letter-spacing:.09em;color:#FFD84D;position:relative;z-index:1}
+  .home-hero .hh-title{font-weight:900;font-size:23px;letter-spacing:-.035em;line-height:1.25;margin:8px 0 8px;position:relative;z-index:1;max-width:15ch}
+  .home-hero p{margin:0;font-size:14.5px;line-height:1.6;color:rgba(255,255,255,.78);position:relative;z-index:1;max-width:27ch;font-weight:500}
+  .sec-title{padding:22px 18px 0;font-size:18px;font-weight:900;letter-spacing:-.03em;display:flex;align-items:center;gap:8px}
+  .sec-title .more{margin-left:auto;font-size:13px;color:var(--ink-2);font-weight:700;background:var(--surface);border:1px solid var(--line);padding:7px 11px;min-height:34px;border-radius:999px}
+  /* ===== Board menu — tappable tiles into each board ===== */
+  .board-grid{padding:14px 16px 4px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .board-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;min-height:112px;padding:15px 14px 13px;border:0;border-radius:20px;background:var(--bbg,#fff);color:#141416;box-shadow:inset 0 0 0 1px rgba(20,20,22,.05);transition:transform .16s ease,box-shadow .16s ease;overflow:hidden}
+  .board-tile:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(20,20,22,.09)}
+  .board-tile:active{transform:scale(.98)}
+  .board-tile.on{box-shadow:inset 0 0 0 2.5px #141416}
+  .board-tile .bic{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;color:var(--bacc,#141416);margin-bottom:10px}
+  .board-tile .bic svg{width:20px;height:20px}
+  .board-tile .bname2{font-weight:800;font-size:15.5px;letter-spacing:-.02em;line-height:1.25;display:flex;align-items:center;gap:6px}
+  .board-tile .bcount{font-size:11px;font-weight:800;background:#141416;color:#fff;border-radius:999px;padding:3px 7px;line-height:1}
+  .board-tile .bdesc{font-size:12px;line-height:1.45;color:rgba(20,20,22,.62);font-weight:600;display:block;margin-top:3px}
+  .board-tile.wide{grid-column:1/-1;min-height:64px;flex-direction:row;align-items:center;gap:12px;padding:13px 15px}
+  .board-tile.wide .bic{margin-bottom:0}
+  .board-tile.wide .bdesc{margin-top:1px}
+  .board-group-label{grid-column:1/-1;font-size:13.5px;font-weight:900;letter-spacing:-.01em;color:var(--ink-2);padding:12px 2px 0;display:flex;align-items:center;gap:8px}
+  .board-group-label::after{content:"";flex:1;height:1px;background:var(--line)}
+  .board-group-label:first-child{padding-top:2px}
+  .board-menu-head{padding:20px 18px 0}
+  .board-menu-head h3{font-size:20px;font-weight:900;letter-spacing:-.03em;margin:0}
+  .board-menu-head p{font-size:13.5px;color:var(--ink-3);font-weight:600;margin:3px 0 0}
+  .board-current{margin:16px 16px 0;padding:15px 16px;background:var(--ink);color:var(--surface);border-radius:18px;display:flex;align-items:center;gap:10px}
+  .board-current .bc-name{font-weight:900;font-size:16.5px;letter-spacing:-.02em;line-height:1.2}
+  .board-current .bc-desc{font-size:12.5px;opacity:.75;font-weight:600;line-height:1.4}
+  .board-current .bc-count{margin-left:auto;flex:none;font-size:12px;font-weight:800;background:rgba(255,255,255,.16);padding:6px 10px;border-radius:999px}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="frame">
+  <aside class="side">
+    <div class="brandmark">
+      <svg class="leaf" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 1.8 13.7 6l3.9-2.4-1.3 4.3 4.5-.4-3.2 3.2 3.9 2-4.4 1 2 4.1-4-1.6-.9 4.4L12 16.4l-2.2 4.2-.9-4.4-4 1.6 2-4.1-4.4-1 3.9-2L3.2 7.5l4.5.4L6.4 3.6 10.3 6 12 1.8Z" fill="#d52b1e"/><rect x="11.4" y="16.6" width="1.2" height="5" rx=".6" fill="#d52b1e"/></svg>
+      <div>
+        <div class="bname">캐나다 한인 커뮤니티</div>
+        <div class="bsub">주(Province)별 한인 커뮤니티 앱</div>
+      </div>
+    </div>
+    <h2>둘러보기</h2>
+    <p>주를 골라 그 지역 커뮤니티로 들어가기</p>
+    <p>게시판 7곳 — 구인구직 · 팔고사기 · 렌트 · 홈스테이 · 자유게시판 · 묻고 답하기 · 생활정보</p>
+    <p>글 읽기, 좋아요, 댓글, 글쓰기</p>
+    <p>캐나다 · 한국 뉴스 헤드라인과 원문 링크</p>
+    <h2>데모 안내</h2>
+    <p>게시글은 화면 구성 확인용 예시 글이고, 뉴스 헤드라인은 2026년 12월 3일 CBC·연합뉴스에서 가져온 실제 기사입니다. 쓴 글과 댓글은 이 화면에서만 유지되고 저장되지 않습니다.</p>
+  </aside>
+
+  <div class="phonewrap">
+    <div class="phone" id="phone">
+
+      <!-- ===== Screen: province picker ===== -->
+      <section class="screen on" id="scr-pick">
+        <div class="scroll">
+          <div class="pick-head">
+            <div class="pick-top">
+              <div class="pick-brand">
+                <svg class="leaf leaf-lg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 1.8 13.7 6l3.9-2.4-1.3 4.3 4.5-.4-3.2 3.2 3.9 2-4.4 1 2 4.1-4-1.6-.9 4.4L12 16.4l-2.2 4.2-.9-4.4-4 1.6 2-4.1-4.4-1 3.9-2L3.2 7.5l4.5.4L6.4 3.6 10.3 6 12 1.8Z" fill="#E83224"/><rect x="11.4" y="16.6" width="1.2" height="5" rx=".6" fill="#E83224"/></svg>
+                <div class="bname">한인 커뮤니티</div>
+                <div class="bsub">CANADA · KOREA</div>
+              </div>
+              <span class="demo-tag">DEMO</span>
+            </div>
+            <h1>내 동네를<br/>골라주세요<em>.</em></h1>
+          </div>
+          <div class="prov-list" id="provList"></div>
+        </div>
+      </section>
+
+      <!-- ===== Screen: app ===== -->
+      <section class="screen" id="scr-app">
+        <div class="appbar">
+          <button class="loc" id="locBtn" aria-label="지역 변경">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></svg>
+            <span>
+              <span class="lname" id="locName">앨버타</span>
+              <span class="lcity" id="locCity">캘거리 중심</span>
+            </span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <span class="sp"></span>
+          <span class="demo-tag">DEMO</span>
+        </div>
+
+        <div class="scroll" id="appScroll">
+          <!-- Tab: home -->
+          <div class="tabpage" id="page-home">
+            <div class="home-hero">
+              <span class="hh-kicker">TODAY IN YOUR NEIGHBOURHOOD</span>
+              <p class="hh-title" id="heroTitle">캘거리 한인 소식, 한곳에서</p>
+              <p id="heroSub">구인구직부터 렌트, 팔고사기까지 — 우리 동네 이야기가 매일 올라와요.</p>
+            </div>
+            <div class="sec-title">게시판 메뉴 <button class="more" data-goto-board="all">전체 게시판</button></div>
+            <div class="board-grid" id="homeBoardGrid"></div>
+            <div class="sec-title">지금 많이 보는 글 <button class="more" data-goto-board="all">전체 보기</button></div>
+            <div class="feed" id="hotFeed" style="padding-top:0"></div>
+            <div class="sec-title">오늘의 뉴스 <button class="more" data-goto-tab="news">뉴스 탭 열기</button></div>
+            <div style="padding:2px 16px 26px" id="homeNews"></div>
+          </div>
+
+          <!-- Tab: boards -->
+          <div class="tabpage" id="page-boards" hidden>
+            <div class="board-menu-head">
+              <h3>게시판 메뉴</h3>
+              <p>게시판을 누르면 그 게시판 글만 모아서 볼 수 있어요</p>
+            </div>
+            <div class="board-grid" id="boardMenuGrid"></div>
+            <div class="board-current" id="boardCurrent"></div>
+            <div class="searchbar">
+              <div class="box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8b8e94" stroke-width="2"/><path d="m20 20-3.8-3.8" stroke="#8b8e94" stroke-width="2" stroke-linecap="round"/></svg>
+                <input id="searchInput" type="search" placeholder="지금 게시판에서 검색" aria-label="게시글 검색" />
+              </div>
+            </div>
+            <div class="chips" id="boardChips" role="tablist" aria-label="게시판 빠른 선택"></div>
+            <div class="feed" id="boardFeed"></div>
+          </div>
+
+          <!-- Tab: news -->
+          <div class="tabpage" id="page-news" hidden>
+            <div id="newsWrap"></div>
+            <p class="news-note">헤드라인은 2026년 12월 3일(캐나다 중부시간) CBC·연합뉴스 공개 피드에서 가져온 실제 기사입니다. 제목을 누르면 원문으로 이동합니다.</p>
+          </div>
+        </div>
+
+        <button class="fab" id="fabWrite" aria-label="글쓰기">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+
+        <nav class="tabbar" aria-label="주요 탭">
+          <button class="tab on" data-tab="home">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2V20a1.6 1.6 0 0 1-1.6 1.6h-4.2v-6.4H9.8v6.4H5.6A1.6 1.6 0 0 1 4 20v-8.8Z" fill="currentColor"/></svg>
+            홈
+          </button>
+          <button class="tab" data-tab="boards">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4.5h14M5 9.8h14M5 15.1h9" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="18.4" cy="15.4" r="2.4" fill="currentColor"/></svg>
+            게시판
+          </button>
+          <button class="tab" data-tab="news">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h11v13H5z" fill="currentColor" opacity=".28"/><path d="M16 8.5h3.2A1.8 1.8 0 0 1 21 10.3V17a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 17V4H16v13" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M7.5 8h5.5M7.5 11.5h5.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            뉴스
+          </button>
+          <button class="tab" data-tab="region">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.6" stroke="currentColor" stroke-width="1.9"/><path d="M3.4 12h17.2M12 3.4c2.4 2.3 3.6 5.2 3.6 8.6s-1.2 6.3-3.6 8.6c-2.4-2.3-3.6-5.2-3.6-8.6S9.6 5.7 12 3.4Z" stroke="currentColor" stroke-width="1.9"/></svg>
+            지역 변경
+          </button>
+        </nav>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== Post detail sheet ===== -->
+<div class="sheet" id="sheetDetail" role="dialog" aria-modal="true" aria-label="게시글 상세">
+  <div class="sheet-card">
+    <div class="grab"></div>
+    <div id="detailBody"></div>
+    <div class="like-row">
+      <button class="like-btn" id="likeBtn">♡ 좋아요 <span id="likeCount">0</span></button>
+      <span style="flex:1"></span>
+      <button class="btn-ghost" id="detailClose">닫기</button>
+    </div>
+    <div class="comments">
+      <h4>댓글 <span id="commentCount">0</span></h4>
+      <div id="commentList"></div>
+      <form class="comment-form" id="commentForm">
+        <input id="commentInput" type="text" placeholder="댓글을 입력하세요" aria-label="댓글 입력" maxlength="300" />
+        <button class="btn-primary" type="submit">등록</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Write sheet ===== -->
+<div class="sheet" id="sheetWrite" role="dialog" aria-modal="true" aria-label="글쓰기">
+  <div class="sheet-card">
+    <div class="grab"></div>
+    <h2 style="margin-bottom:14px">글쓰기</h2>
+    <form id="writeForm">
+      <div class="form-row">
+        <label for="wBoard">게시판</label>
+        <select id="wBoard"></select>
+      </div>
+      <div class="form-row">
+        <label for="wTitle">제목</label>
+        <input id="wTitle" type="text" placeholder="제목을 입력하세요" maxlength="80" required />
+      </div>
+      <div class="form-row">
+        <label for="wBody">내용</label>
+        <textarea id="wBody" placeholder="내용을 입력하세요" maxlength="2000" required></textarea>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-ghost" type="button" id="writeCancel" style="flex:1">취소</button>
+        <button class="btn-primary" type="submit" style="flex:2">올리기</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= Data ================= */
+var PROVINCES = [
+  {code:"AB", name:"앨버타", en:"Alberta", cities:"캘거리 · 에드먼턴 · 레드디어", main:"캘거리", mine:true, bg:"#FFE1D6", acc:"#C81E12"},
+  {code:"BC", name:"브리티시컬럼비아", en:"British Columbia", cities:"밴쿠버 · 버나비 · 리치먼드", main:"밴쿠버", bg:"#D9F0E6", acc:"#0B6B4F"},
+  {code:"ON", name:"온타리오", en:"Ontario", cities:"토론토 · 미시사가 · 마컴", main:"토론토", bg:"#DCE8FF", acc:"#1D4ED8"},
+  {code:"QC", name:"퀘벡", en:"Quebec", cities:"몬트리올 · 라발", main:"몬트리올", bg:"#E9E2FF", acc:"#5B3ED6"},
+  {code:"MB", name:"매니토바", en:"Manitoba", cities:"위니펙", main:"위니펙", bg:"#FFEDBE", acc:"#8A5B00"},
+  {code:"SK", name:"서스캐처원", en:"Saskatchewan", cities:"새스커툰 · 리자이나", main:"새스커툰", bg:"#E2F2C9", acc:"#3F6B12"},
+  {code:"NS", name:"노바스코샤", en:"Nova Scotia", cities:"핼리팩스", main:"핼리팩스", bg:"#D6EEFA", acc:"#075E85"},
+  {code:"NB", name:"뉴브런즈윅", en:"New Brunswick", cities:"멍턴 · 프레더릭턴", main:"멍턴", bg:"#FFDCE8", acc:"#9D1C4E"},
+  {code:"NL", name:"뉴펀들랜드 래브라도", en:"Newfoundland", cities:"세인트존스", main:"세인트존스", bg:"#E4E7EC", acc:"#334155"},
+  {code:"PE", name:"프린스에드워드아일랜드", en:"Prince Edward Island", cities:"샬럿타운", main:"샬럿타운", bg:"#FFF0C2", acc:"#7A4A00"},
+  {code:"YT·NT·NU", name:"준주", en:"Territories", cities:"유콘 · 노스웨스트 · 누나부트 — 화이트호스 · 옐로나이프", main:"화이트호스", bg:"#EDEDEA", acc:"#3F3F46", wide:true}
+];
+var BOARD_GROUPS = [
+  {id:"deal", label:"일자리 · 거래 · 주거"},
+  {id:"talk", label:"이야기 · 정보"}
+];
+var BOARDS = [
+  {id:"all", name:"전체 게시판", short:"전체", desc:"모든 게시판의 글을 한 번에", bg:"#EDEDEA", acc:"#141416", icon:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2" fill="currentColor"/><rect x="13" y="4" width="7" height="7" rx="2" fill="currentColor" opacity=".45"/><rect x="4" y="13" width="7" height="7" rx="2" fill="currentColor" opacity=".45"/><rect x="13" y="13" width="7" height="7" rx="2" fill="currentColor"/></svg>'},
+  {id:"jobs", group:"deal", name:"구인구직", short:"구인구직", desc:"일자리 · 알바 · 직원 구하기", bg:"#FFE1D6", acc:"#C81E12", icon:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="8" width="17" height="11" rx="2.5" stroke="currentColor" stroke-width="1.9"/><path d="M9 8V6.5A2.5 2.5 0 0 1 11.5 4h1A2.5 2.5 0 0 1 15 6.5V8M3.5 13h17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>'},
+  {id:"market", group:"deal", name:"팔고사기", short:"팔고사기", desc:"중고 거래 · 무료 나눔", bg:"#D9F0E6", acc:"#0B6B4F", icon:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4.5h6.2L20 13.3a2 2 0 0 1 0 2.8l-3.9 3.9a2 2 0 0 1-2.8 0L4.5 11.2V5a.5.5 0 0 1 .5-.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="9" cy="9" r="1.6" fill="currentColor"/></svg>'},
+  {id:"rent", group:"deal", name:"렌트", short:"렌트", desc:"집 · 콘도 · 룸렌트 찾기", bg:"#DCE8FF", acc:"#1D4ED8", icon:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 11 12 4l8 7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 9.5V20h11V9.5" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="14.5" r="1.7" fill="currentColor"/><path d="M12 16v2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>'},
+  {id:"homestay", group:"deal", name:"홈스테이", short:"홈스테이", desc:"단기 숙소 · 하숙 · 민박", bg:"#D8F1F4", acc:"#0B6B7A", icon:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 11 12 4l8 7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 9.5V20h11V9.5" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 17.2s-2.6-1.6-2.6-3.2c0-.8.6-1.4 1.3-1.4.5 0 1 .3 1.3.8.3-.5.8-.8 1.3-.8.7 0 1.3.6 1.3 1.4 0 1.6-2.6 3.2-2.6 3.2Z" fill="currentColor"/></svg>'},
+  {id:"free", group:"talk", name:"자유게시판", short:"자유게시판", desc:"동네 이야기 · 일상 수다", bg:"#E9E2FF", acc:"#5B3ED6", icon:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H12l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5v-7Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M8 9h8M8 12h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>'},
+  {id:"qna", group:"talk", name:"묻고 답하기", short:"묻고 답하기", desc:"궁금한 건 물어보고 답하기", bg:"#FFDCE8", acc:"#9D1C4E", icon:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.9"/><path d="M9.6 9.2A2.6 2.6 0 1 1 12 11.8c-.8.3-1 .8-1 1.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="11.9" cy="16.8" r="1.2" fill="currentColor"/></svg>'},
+  {id:"life", group:"talk", name:"생활정보", short:"생활정보", desc:"정착 · 면허 · 생활 꿀팁", bg:"#FFEDBE", acc:"#8A5B00", icon:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" fill="currentColor"/></svg>'}
+];
+function boardOf(id){ for(var i=0;i<BOARDS.length;i++) if(BOARDS[i].id===id) return BOARDS[i]; return BOARDS[0]; }
+function boardCount(id){ if(!state.prov) return 0; return id==="all" ? POSTS.filter(function(p){return p.prov===state.prov.code;}).length : POSTS.filter(function(p){return p.prov===state.prov.code && p.board===id;}).length; }
+function boardName(id){ for(var i=0;i<BOARDS.length;i++) if(BOARDS[i].id===id) return BOARDS[i].name; return ""; }
+
+/* 예시 게시글 (데모 화면 구성용) */
+var POSTS = [
+  /* ---- 앨버타 / 캘거리 ---- */
+  {id:1, prov:"AB", board:"jobs", title:"다운타운 카페 바리스타 구합니다 (주말 가능자)", author:"브루잉캘거리", time:"32분 전", views:412, likes:18,
+   body:"안녕하세요. 다운타운에서 작은 카페를 운영하고 있습니다.\n\n· 근무: 주 4~5일, 오전 7시~오후 2시 (주말 1일 포함)\n· 시급: $17.50 + 팁 분배\n· 라떼아트 가능하시면 우대, 경력 없어도 교육해 드립니다\n\n관심 있으신 분은 댓글 또는 쪽지 주세요. 이력서는 면접 때 가져오시면 됩니다.",
+   comments:[{author:"워홀러민지", time:"18분 전", text:"쪽지 보냈습니다! 주말 근무 가능해요."},{author:"캘거리3년차", time:"9분 전", text:"팁 분배 방식이 어떻게 되나요?"}]},
+  {id:2, prov:"AB", board:"jobs", title:"NW 한식당 저녁 서버 구인 — 팁 좋아요", author:"한식당사장", time:"1시간 전", views:286, likes:11,
+   body:"NW 지역 한식당에서 저녁 타임(오후 5~10시) 서버를 구합니다. 주 3~4일, 학생·워홀러 환영합니다. 영주권 스폰서 관련은 면접 시 상담 가능합니다.",
+   comments:[{author:"서버경험자", time:"40분 전", text:"ProServe 자격증 필요한가요?"}]},
+  {id:3, prov:"AB", board:"market", title:"아이폰 13 128GB 팝니다 — 배터리 89%", author:"정리중", time:"2시간 전", views:538, likes:24, price:"$380",
+   body:"기스 거의 없는 상태 좋은 아이폰 13입니다. 케이스랑 새 충전 케이블 같이 드려요. 다운타운 직거래, 에드먼턴·레드디어는 택배 가능합니다.",
+   comments:[{author:"구매희망", time:"1시간 전", text:"아직 있나요? 오늘 저녁에 가지러 갈 수 있어요."}]},
+  {id:4, prov:"AB", board:"market", title:"겨울 타이어 4개 (225/65R17) 한 시즌 사용", author:"캘거리드라이버", time:"5시간 전", views:301, likes:9, price:"$250",
+   body:"SUV용 겨울 타이어 4개입니다. 지난 겨울 한 시즌만 썼고 트레드 많이 남았어요. 차를 바꾸게 돼서 정리합니다. NW 픽업 가능.",
+   comments:[]},
+  {id:5, prov:"AB", board:"rent", title:"다운타운 1베드 콘도 렌트 — 2월 1일 입주", author:"벨트라인집주인", time:"3시간 전", views:764, likes:31, price:"$1,650/월",
+   body:"벨트라인 지역 1베드룸 콘도입니다. C-Train 역 도보 5분, 세탁기·건조기 인유닛, 지하 주차 1대 포함.\n\n· 보증금: 1개월분\n· 유틸리티: 전기 별도, 물·난방 포함\n· 반려동물: 작은 개 협의 가능\n\n보러 오실 분은 댓글 남겨주세요.",
+   comments:[{author:"이사준비중", time:"2시간 전", text:"이번 주 토요일에 볼 수 있을까요?"},{author:"캘거리신입", time:"1시간 전", text:"주차 추가 비용이 있나요?"}]},
+  {id:6, prov:"AB", board:"rent", title:"SAIT 근처 룸렌트 구합니다 (여학생)", author:"새내기유학생", time:"어제", views:193, likes:6,
+   body:"1월부터 SAIT 다니는 학생입니다. 학교 근처 도보나 버스 20분 이내 룸렌트 구해요. 예산은 유틸 포함 $700 안팎입니다. 조용한 집이면 좋겠습니다.",
+   comments:[{author:"룸메구함완료", time:"어제", text:"저희 집 방 하나 비어 있어요. 쪽지 드릴게요."}]},
+  {id:13, prov:"AB", board:"homestay", title:"NW 홈스테이 — 고등학생·대학생 환영, 식사 제공", author:"캘거리홈스테이맘", time:"1시간 전", views:342, likes:15, price:"$950/월",
+   body:"NW 조용한 주택가 홈스테이입니다. 가구 완비 개인 방, 아침·저녁 식사 제공, 세탁 주 2회 포함이에요. SAIT·캘거리대 버스 한 번에 갑니다. 유학생, 워홀러 모두 환영합니다.",
+   comments:[{author:"유학준비맘", time:"30분 전", text:"1월 중순부터 가능한가요? 쪽지 드릴게요."}]},
+  {id:14, prov:"AB", board:"homestay", title:"다운타운 단기 민박 — 12월 말 2주 머물 곳 구해요", author:"출장러", time:"어제", views:158, likes:4,
+   body:"출장으로 12월 말부터 2주 정도 머물 단기 숙소를 찾습니다. 다운타운이나 C-Train 라인 근처면 좋고, 간단한 취사 가능하면 더 좋습니다. 추천해 주실 곳 있으면 댓글 부탁드려요.",
+   comments:[]},
+  {id:7, prov:"AB", board:"life", title:"한국 운전면허 → 앨버타 면허 교환 후기 (2026년 최신)", author:"정착도우미", time:"어제", views:1204, likes:87,
+   body:"최근에 교환하고 와서 정리해 둡니다.\n\n1. 영사관에서 운전면허 번역·공증 서류 준비\n2. 레지스트리 가서 Class 5 GDL로 교환 신청\n3. 한국 면허 경력 인정되면 바로 풀면허 시험 응시 가능\n\n한국 면허는 반납이 아니라 교환 후 돌려받지 못하니, 한국에서 국제면허 쓸 일이 있으면 미리 확인하세요. 레지스트리마다 응대가 조금씩 달라서 아침 일찍 가는 걸 추천합니다.",
+   comments:[{author:"감사합니다", time:"어제", text:"정리 감사해요! 다음 주에 가려고 했는데 큰 도움이 됐습니다."},{author:"에드먼턴러", time:"어제", text:"에드먼턴 레지스트리도 절차 같았어요."}]},
+  {id:8, prov:"AB", board:"life", title:"캘거리 겨울 타이어 교체 시기랑 보관 팁", author:"북미생활10년", time:"2일 전", views:655, likes:42,
+   body:"캘거리는 10월 중순이면 첫눈이 올 수 있어서, 보통 추수감사절 전후로 교체하는 분들이 많습니다. 치누크 때문에 녹았다 얼었다를 반복하니 공기압 체크를 자주 하세요. 타이어 보관은 코스트코 타이어센터나 개인 창고 렌탈이 무난합니다.",
+   comments:[]},
+  {id:9, prov:"AB", board:"free", title:"어제 치누크 바람 실화인가요… 하루 만에 15도", author:"날씨요정", time:"4시간 전", views:447, likes:56,
+   body:"어제 패딩 입고 출근했는데 퇴근길엔 반팔 입은 사람이 있더라고요. 캘거리 3년 차인데도 이 동네 날씨는 아직도 적응이 안 됩니다. 여러분 동네는 어땠어요?",
+   comments:[{author:"에드먼턴러", time:"3시간 전", text:"에드먼턴은 아직 영하예요. 부럽습니다…"},{author:"캘거리토박이", time:"2시간 전", text:"치누크 오면 두통 오는 거 저만 그런가요?"}]},
+  {id:10, prov:"AB", board:"free", title:"밴프 당일치기 다녀왔어요 — 레이크 루이스 얼음 근황", author:"주말여행자", time:"어제", views:892, likes:73,
+   body:"주말에 레이크 루이스 다녀왔는데 호수가 꽝꽝 얼어서 스케이트 타는 분들이 많았어요. 주차장은 오전 10시면 거의 차니까 일찍 출발하시길 추천합니다. 사진은 다음 글에 올려둘게요.",
+   comments:[{author:"사진기다림", time:"어제", text:"사진 기대합니다!"}]},
+  {id:11, prov:"AB", board:"qna", title:"SIN 번호 발급, 캘거리 어디서 빨리 되나요?", author:"막도착", time:"6시간 전", views:228, likes:8,
+   body:"어제 입국한 워홀러입니다. SIN 번호를 받아야 일을 시작할 수 있는데, 다운타운 Service Canada 줄이 길다고 들어서요. 예약 없이 가도 되는지, 덜 붐비는 지점이 있는지 궁금합니다.",
+   comments:[{author:"정착선배", time:"5시간 전", text:"해리헤이즈 빌딩 아침 8시 반 오픈런 하면 30분이면 끝나요. 여권+워크퍼밋 원본 꼭 챙기세요."}]},
+  {id:12, prov:"AB", board:"qna", title:"자녀 초등학교 등록할 때 필요한 서류가 뭔가요?", author:"캘거리맘", time:"어제", views:317, likes:14,
+   body:"내년 1월에 캘거리로 이사합니다. 초등학생 아이 학교 등록이 처음이라, 영주권 서류 외에 예방접종 기록 영문본 같은 것도 필요한지 경험 있으신 분 알려주세요.",
+   comments:[{author:"두아이아빠", time:"어제", text:"예방접종 기록은 영문으로 가져오시면 보건소에서 바로 전산 등록해줘요."}]},
+
+  /* ---- BC / 밴쿠버 ---- */
+  {id:21, prov:"BC", board:"jobs", title:"버나비 카페 주말 바리스타 구합니다", author:"밴쿠버카페", time:"1시간 전", views:204, likes:7,
+   body:"메트로타운 근처 카페에서 주말 바리스타를 구합니다. 시급 $18 + 팁. 경력자 우대합니다.", comments:[]},
+  {id:22, prov:"BC", board:"rent", title:"리치먼드 룸렌트 — 스카이트레인 도보 7분", author:"리치먼드주민", time:"3시간 전", views:356, likes:12, price:"$850/월",
+   body:"조용한 주택가 룸렌트입니다. 유틸·인터넷 포함, 가구 완비. 학생·직장인 환영.", comments:[{author:"방구함", time:"2시간 전", text:"쪽지 드렸어요!"}]},
+  {id:23, prov:"BC", board:"free", title:"스탠리파크 벚꽃 개화 상황 공유해요", author:"밴쿠버산책", time:"어제", views:289, likes:21,
+   body:"아직 이른 감이 있지만 남쪽 구간은 봉오리가 제법 올라왔어요. 이번 주말 날씨 좋으면 산책 추천합니다.", comments:[]},
+
+  /* ---- ON / 토론토 ---- */
+  {id:31, prov:"ON", board:"jobs", title:"노스욕 한식당 홀서버·주방보조 구인", author:"토론토한식당", time:"2시간 전", views:331, likes:10,
+   body:"노스욕 핀치역 근처 한식당에서 서버와 주방보조를 구합니다. 풀타임·파트타임 모두 가능, 식사 제공.", comments:[]},
+  {id:32, prov:"ON", board:"market", title:"이케아 책상+의자 세트 나눔합니다", author:"이사정리", time:"5시간 전", views:412, likes:19, price:"무료나눔",
+   body:"이사 가면서 책상과 의자 세트 무료로 드립니다. 미시사가 픽업, 이번 주말까지 가져가실 분만 댓글 주세요.", comments:[{author:"필요해요", time:"4시간 전", text:"제가 가져갈 수 있을까요? 쪽지 드릴게요."}]},
+  {id:33, prov:"ON", board:"qna", title:"토론토에서 한국 식재료 제일 싸게 사는 곳?", author:"토론토새댁", time:"어제", views:502, likes:16,
+   body:"갤러리아, PAT, H마트 가격 차이가 꽤 나던데 고추장·된장 같은 기본 장류는 어디가 제일 저렴한가요?", comments:[{author:"장보기달인", time:"어제", text:"세일 주간 노리면 갤러리아가 제일 싸요. 전단 앱으로 비교해 보세요."}]}
+];
+
+/* 다른 주는 대표 도시 기준 예시 글을 자동 구성 */
+(function(){
+  var extra = {
+    "QC":[{board:"life", title:"몬트리올 겨울 축제 일정 정리해 봤어요", body:"몬트리올 겨울 축제와 이글루페스트 일정이 나왔습니다. 다운타운 숙소는 금방 차니 미리 예약하세요.", author:"몬트리올생활"}],
+    "MB":[{board:"free", title:"위니펙 겨울, 방한 준비 어디까지 하셨어요?", body:"영하 30도 예보가 떴네요. 발라클라바랑 방한부츠는 필수인 것 같습니다. 현지 분들 팁 공유해 주세요.", author:"위니펙주민"}],
+    "SK":[{board:"jobs", title:"새스커툰 한인마트 파트타임 구합니다", body:"주 20시간 내외, 시간 협의 가능합니다. 운전 가능자 우대.", author:"새스커툰마트"}],
+    "NS":[{board:"life", title:"핼리팩스 정착 초기 체크리스트 공유", body:"건강카드 신청, 은행 계좌, 버스 패스까지 도착 첫 주에 할 일을 정리했습니다.", author:"핼리팩스새내기"}],
+    "NB":[{board:"free", title:"멍턴 한인 모임 있나요?", body:"멍턴에 온 지 한 달 됐습니다. 정기 모임이나 교회·동호회 정보 있으면 알려주세요.", author:"멍턴뉴비"}],
+    "NL":[{board:"qna", title:"세인트존스에서 한국행 택배 보내는 법", body:"한국으로 소포를 보내려는데 어떤 업체가 빠르고 저렴한가요?", author:"세인트존스"}],
+    "PE":[{board:"life", title:"샬럿타운 여름 일자리 정보 모아요", body:"여름 시즌 관광 일자리가 열리는 곳들을 댓글로 공유해 주세요.", author:"PEI생활"}],
+    "YT·NT·NU":[{board:"free", title:"화이트호스 오로라 시즌 시작됐네요", body:"어젯밤 오로라 지수가 높았습니다. 관측 명당 정보 나눠요.", author:"유콘주민"}]
+  };
+  var nid = 100;
+  Object.keys(extra).forEach(function(code){
+    extra[code].forEach(function(p){
+      POSTS.push({id:nid++, prov:code, board:p.board, title:p.title, author:p.author, time:"어제", views:120 + (nid*7)%300, likes:5 + nid%14, body:p.body, comments:[]});
+    });
+  });
+})();
+
+/* ================= News (2026-12-03 수집 스냅샷) ================= */
+var NEWS = {
+  canada: {label:"캐나다 뉴스", src:"CBC News · Canada", items:[
+    {t:"‘It’s devastating’: Hundreds face uncertainty as Niagara family business moves production to U.S.", u:"https://www.cbc.ca/news/canada/hamilton/stanpac-us-export-tariffs-smithville-9.7444894?cmp=rss", d:"12월 3일"},
+    {t:"Rankin Inlet declares state of emergency amid almost week-long rolling blackouts", u:"https://www.cbc.ca/news/canada/north/rankin-inlet-state-of-emergency-9.7446114?cmp=rss", d:"12월 3일"},
+    {t:"Fake student records, real cash: Loan abuse suspected at 2 shuttered B.C. private colleges", u:"https://www.cbc.ca/news/canada/british-columbia/private-colleges-bc-violations-9.7376051?cmp=rss", d:"12월 3일"},
+    {t:"Winnipeg police say they've arrested Pokémon card thief who tried to catch 'em all", u:"https://www.cbc.ca/news/canada/manitoba/arrest-pokemon-card-theft-winnipeg-9.7446904?cmp=rss", d:"12월 3일"},
+    {t:"Meta agrees to communicate better with Canadians locked out of Facebook, Instagram accounts", u:"https://www.cbc.ca/news/business/meta-facebook-instagram-locked-accounts-privacy-commissioner-9.7446917?cmp=rss", d:"12월 3일"},
+    {t:"Alberta government issues letter opposing Quebecor's potential takeover of Telus", u:"https://www.cbc.ca/news/canada/edmonton/quebecor-telus-merger-alberta-govnernment-9.7446655?cmp=rss", d:"12월 3일"}
+  ]},
+  calgary: {label:"앨버타·캘거리 뉴스", src:"CBC News · Calgary", items:[
+    {t:"Alberta NDP set to file court challenge as UCP's electoral boundaries bill receives royal assent", u:"https://www.cbc.ca/news/canada/edmonton/alberta-legislature-fall-sitting-ends-9.7447106?cmp=rss", d:"12월 3일"},
+    {t:"'Carrots rather than the sticks': Feds' retooled net-zero plan earns praise from energy analysts", u:"https://www.cbc.ca/news/canada/calgary/net-zero-plan-energy-analyst-reaction-9.7447162?cmp=rss", d:"12월 3일"},
+    {t:"Carney's key major projects bill passes House despite heavy criticism", u:"https://www.cbc.ca/news/politics/final-vote-major-projects-bill-house-9.7446931?cmp=rss", d:"12월 3일"},
+    {t:"Alberta's fast-track self-referral medical test pay plan off to sluggish start", u:"https://www.cbc.ca/news/canada/calgary/pay-for-medical-tests-slow-start-9.7446441?cmp=rss", d:"12월 3일"},
+    {t:"Is headlight glare affecting drivers? Canadians say yes", u:"https://www.cbc.ca/player/play/9.7444827?cmp=rss", d:"12월 2일"}
+  ]},
+  korea: {label:"한국 뉴스", src:"연합뉴스", items:[
+    {t:"젠슨황 '책임회피·의혹부인' 3시간 청문회…美의원들 \"안보위험 초래\"(종합)", u:"https://www.yna.co.kr/view/AKR20261204007400071", d:"12월 3일"},
+    {t:"골드만삭스 '마이크론 매수' 상향에 메모리주 급반등", u:"https://www.yna.co.kr/view/AKR20261204014100009", d:"12월 3일"},
+    {t:"트럼프 \"연준의장과 통화…'인플레 입스' 말고 금리 내려야\"", u:"https://www.yna.co.kr/view/AKR20261204009800071", d:"12월 3일"},
+    {t:"[북한날씨] 전 지역 가끔 구름 많음…오후부터 차차 흐려져", u:"https://www.yna.co.kr/view/AKR20261204017800504", d:"12월 3일"},
+    {t:"머리뼈, 손상된 치아만 남은 시신…'얼굴을 찾아 드립니다'", u:"https://www.yna.co.kr/view/AKR20261203164700005", d:"12월 3일"}
+  ]}
+};
+
+/* ================= State ================= */
+var state = { prov:null, tab:"home", board:"all", query:"", detailId:null, liked:{} };
+var nextId = 1000;
+
+function $(s){ return document.querySelector(s); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function provOf(code){ for(var i=0;i<PROVINCES.length;i++) if(PROVINCES[i].code===code) return PROVINCES[i]; return PROVINCES[0]; }
+function toast(msg){
+  var t = $("#toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove("on"); }, 2400);
+}
+
+/* ================= Province picker ================= */
+function renderProvinces(){
+  $("#provList").innerHTML = PROVINCES.map(function(p){
+    return '<button class="prov'+(p.mine?" mine":"")+(p.wide?" wide":"")+'" style="--pbg:'+p.bg+';--pacc:'+p.acc+'" data-prov="'+esc(p.code)+'" aria-label="'+esc(p.name)+' 커뮤니티 들어가기">'
+      + '<span class="prov-top"><span><span class="pcode">'+esc(p.code.split("·")[0])+'</span><span class="pen" style="display:block">'+esc(p.en)+'</span></span>'
+      + (p.mine ? '<span class="mine-badge">내 지역</span>' : '<span class="go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>')
+      + '</span>'
+      + '<span class="prov-bottom"><span class="pname">'+esc(p.name)+'</span><span class="pcities">'+esc(p.cities)+'</span></span>'
+      + '</button>';
+  }).join("");
+  var btns = document.querySelectorAll("[data-prov]");
+  for(var i=0;i<btns.length;i++){
+    btns[i].addEventListener("click", function(){ enterProvince(this.getAttribute("data-prov")); });
+  }
+}
+
+function enterProvince(code){
+  state.prov = provOf(code);
+  state.board = "all"; state.query = ""; $("#searchInput").value = "";
+  $("#locName").textContent = state.prov.name;
+  $("#locCity").textContent = state.prov.main + " 중심";
+  $("#heroTitle").textContent = state.prov.main + " 한인 소식, 한곳에서";
+  $("#scr-pick").classList.remove("on");
+  $("#scr-app").classList.add("on");
+  switchTab("home");
+  renderAll();
+  window.scrollTo(0,0);
+}
+
+/* ================= Tabs ================= */
+function switchTab(tab){
+  if(tab === "region"){
+    $("#scr-app").classList.remove("on");
+    $("#scr-pick").classList.add("on");
+    window.scrollTo(0,0);
+    return;
+  }
+  state.tab = tab;
+  var tabs = document.querySelectorAll(".tab");
+  for(var i=0;i<tabs.length;i++) tabs[i].classList.toggle("on", tabs[i].getAttribute("data-tab")===tab);
+  $("#page-home").hidden = tab!=="home";
+  $("#page-boards").hidden = tab!=="boards";
+  $("#page-news").hidden = tab!=="news";
+  $("#fabWrite").style.display = tab==="news" ? "none" : "flex";
+  var sc = $("#appScroll"); if(sc) sc.scrollTop = 0;
+  window.scrollTo(0,0);
+}
+
+/* ================= Posts ================= */
+function postCard(p){
+  var excerpt = p.body.replace(/\n/g," ");
+  return '<button class="post" data-post="'+p.id+'">'
+    + '<span class="meta"><span class="btag">'+esc(boardName(p.board))+'</span><span>'+esc(p.author)+'</span><span>·</span><span>'+esc(p.time)+'</span></span>'
+    + '<span class="ptitle" style="display:block">'+esc(p.title)+'</span>'
+    + '<span class="pexcerpt">'+esc(excerpt)+'</span>'
+    + '<span class="stats">'
+    + (p.price ? '<span class="price">'+esc(p.price)+'</span>' : '')
+    + '<span>조회 '+p.views.toLocaleString()+'</span>'
+    + '<span>♥ '+p.likes+'</span>'
+    + '<span>댓글 '+p.comments.length+'</span>'
+    + '</span></button>';
+}
+function bindPosts(container){
+  var els = container.querySelectorAll("[data-post]");
+  for(var i=0;i<els.length;i++){
+    els[i].addEventListener("click", function(){ openDetail(parseInt(this.getAttribute("data-post"),10)); });
+  }
+}
+function renderHot(){
+  var list = POSTS.filter(function(p){ return p.prov===state.prov.code; })
+    .slice().sort(function(a,b){ return b.views - a.views; }).slice(0,5);
+  $("#hotFeed").innerHTML = list.length ? list.map(postCard).join("") : '<div class="empty">아직 올라온 글이 없어요.<br/>첫 글을 남겨보세요.</div>';
+  bindPosts($("#hotFeed"));
+}
+function renderFeed(){
+  var q = state.query.trim().toLowerCase();
+  var list = POSTS.filter(function(p){
+    if(p.prov!==state.prov.code) return false;
+    if(state.board!=="all" && p.board!==state.board) return false;
+    if(q && (p.title+" "+p.body).toLowerCase().indexOf(q)===-1) return false;
+    return true;
+  });
+  $("#boardFeed").innerHTML = list.length ? list.map(postCard).join("")
+    : '<div class="empty">조건에 맞는 글이 없어요.<br/>다른 게시판이나 검색어로 시도해 보세요.</div>';
+  bindPosts($("#boardFeed"));
+}
+function renderChips(){
+  $("#boardChips").innerHTML = BOARDS.map(function(b){
+    return '<button class="chipbtn'+(state.board===b.id?" on":"")+'" data-board="'+b.id+'" role="tab" aria-selected="'+(state.board===b.id)+'">'+esc(b.short||b.name)+' '+boardCount(b.id)+'</button>';
+  }).join("");
+  var els = document.querySelectorAll("#boardChips [data-board]");
+  for(var i=0;i<els.length;i++){
+    els[i].addEventListener("click", function(){ goToBoard(this.getAttribute("data-board"), false); });
+  }
+}
+function boardTile(b, wide){
+  var count = boardCount(b.id);
+  return '<button class="board-tile'+(wide?" wide":"")+(state.board===b.id?" on":"")+'" style="--bbg:'+b.bg+';--bacc:'+b.acc+'" data-board-tile="'+b.id+'" aria-label="'+esc(b.name)+' 게시판 들어가기">'
+    + '<span class="bic">'+b.icon+'</span>'
+    + '<span><span class="bname2">'+esc(b.name)+' <span class="bcount">'+count+'개</span></span>'
+    + '<span class="bdesc">'+esc(b.desc)+'</span></span>'
+    + '</button>';
+}
+function groupedBoardTiles(){
+  var html = "";
+  BOARD_GROUPS.forEach(function(g){
+    html += '<div class="board-group-label">'+esc(g.label)+'</div>';
+    html += BOARDS.filter(function(b){ return b.group===g.id; }).map(function(b){ return boardTile(b, false); }).join("");
+  });
+  return html;
+}
+function renderBoardMenus(){
+  if(!state.prov) return;
+  var allTile = boardTile(BOARDS[0], true);
+  var tiles = groupedBoardTiles();
+  var homeEl = $("#homeBoardGrid");
+  if(homeEl) homeEl.innerHTML = tiles;
+  var menuEl = $("#boardMenuGrid");
+  if(menuEl) menuEl.innerHTML = allTile + tiles;
+  var cur = boardOf(state.board);
+  var curEl = $("#boardCurrent");
+  if(curEl){
+    curEl.innerHTML = '<span><span class="bc-name">'+esc(cur.name)+'</span><span class="bc-desc" style="display:block">'+esc(cur.desc)+'</span></span>'
+      + '<span class="bc-count">글 '+boardCount(cur.id)+'개</span>';
+  }
+  var tilesEls = document.querySelectorAll("[data-board-tile]");
+  for(var i=0;i<tilesEls.length;i++){
+    tilesEls[i].addEventListener("click", function(){ goToBoard(this.getAttribute("data-board-tile"), true); });
+  }
+  renderChips();
+}
+function goToBoard(id, switchToBoards){
+  state.board = id || "all";
+  state.query = ""; var si = $("#searchInput"); if(si) si.value = "";
+  renderBoardMenus();
+  renderFeed();
+  if(switchToBoards){
+    switchTab("boards");
+    if(state.board!=="all"){
+      setTimeout(function(){
+        var bc = $("#boardCurrent");
+        if(bc && bc.scrollIntoView) bc.scrollIntoView({block:"start"});
+      }, 60);
+    }
+  }
+}
+
+/* ================= News ================= */
+function newsSection(key, limit){
+  var sec = NEWS[key];
+  var items = limit ? sec.items.slice(0, limit) : sec.items;
+  return '<div class="news-sec"><h3>'+esc(sec.label)+'</h3><p class="src">'+esc(sec.src)+'</p>'
+    + items.map(function(n, i){
+        return '<a class="news-item" href="'+esc(n.u)+'" target="_blank" rel="noopener">'
+          + '<span class="nrank">'+(i+1)+'</span>'
+          + '<span><span class="ntitle">'+esc(n.t)+'</span><span class="ndate" style="display:block">'+esc(n.d)+' · 원문 보기</span></span></a>';
+      }).join("") + '</div>';
+}
+function renderNews(){
+  var html = newsSection("canada");
+  if(state.prov && state.prov.code==="AB") html += newsSection("calgary");
+  html += newsSection("korea");
+  $("#newsWrap").innerHTML = html;
+  $("#homeNews").innerHTML =
+    '<div style="display:flex;flex-direction:column;gap:2px">'
+    + NEWS.canada.items.slice(0,2).map(function(n){ return newsLine("캐나다", n); }).join("")
+    + NEWS.korea.items.slice(0,2).map(function(n){ return newsLine("한국", n); }).join("")
+    + '</div>';
+}
+function newsLine(tag, n){
+  return '<a class="news-item" href="'+esc(n.u)+'" target="_blank" rel="noopener">'
+    + '<span class="nrank" style="width:auto;font-size:11px;background:var(--accent-soft);border-radius:999px;padding:4px 8px;height:fit-content">'+tag+'</span>'
+    + '<span class="ntitle" style="font-size:14px">'+esc(n.t)+'</span></a>';
+}
+
+function renderAll(){ renderHot(); renderBoardMenus(); renderFeed(); renderNews(); }
+
+/* ================= Detail ================= */
+function findPost(id){ for(var i=0;i<POSTS.length;i++) if(POSTS[i].id===id) return POSTS[i]; return null; }
+function openDetail(id){
+  var p = findPost(id); if(!p) return;
+  p.views++;
+  state.detailId = id;
+  $("#detailBody").innerHTML =
+    '<span class="meta" style="font-size:12px;color:var(--accent-ink);font-weight:700">'+esc(boardName(p.board))+' · '+esc(state.prov.name)+'</span>'
+    + '<h2>'+esc(p.title)+'</h2>'
+    + '<div class="dmeta"><span>'+esc(p.author)+'</span><span>'+esc(p.time)+'</span><span>조회 '+p.views.toLocaleString()+'</span>'
+    + (p.price ? '<span style="color:var(--accent-ink);font-weight:800">'+esc(p.price)+'</span>' : '')
+    + '</div>'
+    + '<div class="dbody">'+esc(p.body)+'</div>';
+  updateLikeBtn(); renderComments();
+  $("#sheetDetail").classList.add("on");
+  renderHot(); renderFeed();
+}
+function updateLikeBtn(){
+  var p = findPost(state.detailId); if(!p) return;
+  $("#likeCount").textContent = p.likes;
+  $("#likeBtn").classList.toggle("liked", !!state.liked[p.id]);
+  $("#likeBtn").firstChild.textContent = state.liked[p.id] ? "♥ 좋아요 " : "♡ 좋아요 ";
+}
+function renderComments(){
+  var p = findPost(state.detailId); if(!p) return;
+  $("#commentCount").textContent = p.comments.length;
+  $("#commentList").innerHTML = p.comments.length
+    ? p.comments.map(function(c){
+        return '<div class="comment"><div class="cmeta">'+esc(c.author)+' · '+esc(c.time)+'</div>'+esc(c.text)+'</div>';
+      }).join("")
+    : '<div style="font-size:13.5px;color:var(--ink-3);padding:8px 0">아직 댓글이 없어요. 첫 댓글을 남겨보세요.</div>';
+}
+function closeSheets(){
+  $("#sheetDetail").classList.remove("on");
+  $("#sheetWrite").classList.remove("on");
+}
+
+/* ================= Events ================= */
+document.querySelectorAll(".tab").forEach(function(t){
+  t.addEventListener("click", function(){ switchTab(this.getAttribute("data-tab")); });
+});
+document.querySelectorAll("[data-goto-board]").forEach(function(b){
+  b.addEventListener("click", function(){ goToBoard(this.getAttribute("data-goto-board") || "all", true); });
+});
+document.querySelectorAll("[data-goto-tab]").forEach(function(b){
+  b.addEventListener("click", function(){ switchTab(this.getAttribute("data-goto-tab")); });
+});
+$("#locBtn").addEventListener("click", function(){ switchTab("region"); });
+$("#searchInput").addEventListener("input", function(){ state.query = this.value; renderFeed(); });
+
+$("#likeBtn").addEventListener("click", function(){
+  var p = findPost(state.detailId); if(!p) return;
+  if(state.liked[p.id]){ state.liked[p.id] = false; p.likes--; }
+  else { state.liked[p.id] = true; p.likes++; }
+  updateLikeBtn(); renderHot(); renderFeed();
+});
+$("#detailClose").addEventListener("click", closeSheets);
+$("#commentForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var v = $("#commentInput").value.trim(); if(!v) return;
+  var p = findPost(state.detailId); if(!p) return;
+  p.comments.push({author:"게스트", time:"방금 전", text:v});
+  $("#commentInput").value = "";
+  renderComments(); renderHot(); renderFeed();
+  toast("댓글이 등록됐어요 (데모라 저장되지는 않아요)");
+});
+$("#sheetDetail").addEventListener("click", function(e){ if(e.target===this) closeSheets(); });
+$("#sheetWrite").addEventListener("click", function(e){ if(e.target===this) closeSheets(); });
+document.addEventListener("keydown", function(e){ if(e.key==="Escape") closeSheets(); });
+
+$("#fabWrite").addEventListener("click", function(){
+  $("#wBoard").innerHTML = BOARDS.filter(function(b){ return b.id!=="all"; }).map(function(b){
+    return '<option value="'+b.id+'"'+(state.board===b.id?" selected":"")+'>'+esc(b.name)+'</option>';
+  }).join("");
+  $("#sheetWrite").classList.add("on");
+  setTimeout(function(){ $("#wTitle").focus(); }, 60);
+});
+$("#writeCancel").addEventListener("click", closeSheets);
+$("#writeForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var title = $("#wTitle").value.trim(), body = $("#wBody").value.trim();
+  if(!title || !body) return;
+  var writtenBoard = $("#wBoard").value;
+  POSTS.unshift({id: nextId++, prov: state.prov.code, board: writtenBoard,
+    title: title, author:"게스트", time:"방금 전", views:1, likes:0, body: body, comments:[]});
+  $("#wTitle").value = ""; $("#wBody").value = "";
+  closeSheets();
+  renderAll();
+  goToBoard(writtenBoard, true);
+  toast("글이 올라갔어요 (데모라 저장되지는 않아요)");
+});
+
+renderProvinces();
+</script>
+</body>
+</html>
