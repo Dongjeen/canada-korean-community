@@ -9,7 +9,8 @@ import { ViewCount } from "@/components/ViewCount";
 import { CommentForm } from "@/components/CommentForm";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { BackButton } from "@/components/BackButton";
-import { deleteComment, deletePost, toggleLike } from "@/app/post/actions";
+import { ReportButton } from "@/components/ReportButton";
+import { blockUser, deleteComment, deletePost, toggleLike } from "@/app/post/actions";
 
 type Params = Promise<{ id: string }>;
 
@@ -86,6 +87,7 @@ async function PostContent({ params }: { params: Params }) {
   const prov = PROVINCES.find((p) => p.code === post.prov);
   const provSlug = prov?.slug ?? "";
   const isMine = userId === post.author_id;
+  const canModerate = !!userId && !isMine; // 로그인했고 남의 글일 때만 신고·차단
 
   return (
     <article className="px-4">
@@ -130,28 +132,59 @@ async function PostContent({ params }: { params: Params }) {
         )}
       </div>
 
+      {canModerate && (
+        <div className="mt-3 flex flex-wrap items-start gap-3">
+          <ReportButton targetType="post" targetId={post.id} postId={post.id} />
+          <form action={blockUser.bind(null, post.author_id, `/${provSlug}`)}>
+            <ConfirmButton
+              message={`${post.author?.nickname ?? "이 사용자"}님을 차단할까요? 이 사람의 글과 댓글이 더 이상 보이지 않아요.`}
+              className="text-xs text-gray-400 underline"
+            >
+              작성자 차단
+            </ConfirmButton>
+          </form>
+        </div>
+      )}
+
       <section className="mt-6 border-t border-gray-200 pt-4">
         <h2 className="font-bold">댓글 {comments.length}</h2>
         <ul>
           {comments.length === 0 && (
             <li className="py-3 text-sm text-gray-500">아직 댓글이 없어요. 첫 댓글을 남겨보세요.</li>
           )}
-          {comments.map((c) => (
-            <li key={c.id} className="border-b border-gray-100 py-3">
-              <div className="mb-1 flex items-center gap-2 text-xs font-bold text-gray-500">
-                <span>{c.author?.nickname ?? "알 수 없음"}</span>
-                <span>· {timeAgo(c.created_at)}</span>
-                {userId === c.author_id && (
-                  <form action={deleteComment.bind(null, c.id, post.id)} className="ml-auto">
-                    <ConfirmButton message="댓글을 삭제할까요?" className="text-gray-400 underline">
-                      삭제
-                    </ConfirmButton>
-                  </form>
-                )}
-              </div>
-              <p className="whitespace-pre-wrap text-sm leading-6">{c.body}</p>
-            </li>
-          ))}
+          {comments.map((c) => {
+            const isMyComment = userId === c.author_id;
+            return (
+              <li key={c.id} className="border-b border-gray-100 py-3">
+                <div className="mb-1 flex flex-wrap items-center gap-2 text-xs font-bold text-gray-500">
+                  <span>{c.author?.nickname ?? "알 수 없음"}</span>
+                  <span>· {timeAgo(c.created_at)}</span>
+                  <span className="flex-1" />
+                  {isMyComment && (
+                    <form action={deleteComment.bind(null, c.id, post.id)}>
+                      <ConfirmButton message="댓글을 삭제할까요?" className="text-gray-400 underline">
+                        삭제
+                      </ConfirmButton>
+                    </form>
+                  )}
+                  {userId && !isMyComment && (
+                    <>
+                      <ReportButton targetType="comment" targetId={c.id} postId={post.id} />
+                      <form action={blockUser.bind(null, c.author_id, `/post/${post.id}`)}>
+                        <ConfirmButton
+                          message={`${c.author?.nickname ?? "이 사용자"}님을 차단할까요?`}
+                          className="text-xs text-gray-400 underline"
+                        >
+                          차단
+                        </ConfirmButton>
+                      </form>
+                    </>
+                  )}
+                </div>
+                <p className="whitespace-pre-wrap text-sm leading-6">{c.body}</p>
+              </li>
+            );
+          })}
         </ul>
 
         {userId ? (

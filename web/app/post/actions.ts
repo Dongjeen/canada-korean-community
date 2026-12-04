@@ -94,3 +94,54 @@ export async function deleteComment(commentId: number, postId: number) {
   await supabase.from("comments").delete().eq("id", commentId);
   revalidatePath(`/post/${postId}`);
 }
+
+// ---------- 신고 · 차단 ----------
+
+export type ReportState = { error: string | null; done?: boolean };
+
+export async function reportContent(
+  targetType: "post" | "comment",
+  targetId: number,
+  postId: number,
+  _prev: ReportState,
+  formData: FormData
+): Promise<ReportState> {
+  const { supabase } = await requireUser();
+
+  const category = String(formData.get("category") ?? "").trim();
+  const detail = String(formData.get("detail") ?? "").trim();
+  if (!category) return { error: "신고 사유를 선택해 주세요." };
+
+  const reason = (detail ? `${category}: ${detail}` : category).slice(0, 300);
+
+  const { error } = await supabase
+    .from("reports")
+    .insert({ target_type: targetType, target_id: targetId, reason });
+
+  if (error) {
+    // 23505 = unique 위반 → 같은 사람이 같은 대상을 이미 신고함
+    if (error.code === "23505") return { error: null, done: true };
+    return { error: `신고 실패: ${error.message}` };
+  }
+
+  revalidatePath(`/post/${postId}`);
+  return { error: null, done: true };
+}
+
+export async function blockUser(blockedId: string, redirectTo: string) {
+  const { supabase, userId } = await requireUser();
+  if (blockedId === userId) return;
+
+  const { error } = await supabase.from("blocks").insert({ blocked_id: blockedId });
+  // 이미 차단한 사람이면(23505) 그냥 넘어감
+  if (error && error.code !== "23505") throw new Error(error.message);
+
+  revalidatePath("/", "layout");
+  redirect(redirectTo);
+}
+
+export async function unblockUser(blockedId: string) {
+  const { supabase, userId } = await requireUser();
+  await supabase.from("blocks").delete().eq("blocker_id", userId).eq("blocked_id", blockedId);
+  revalidatePath("/", "layout");
+}

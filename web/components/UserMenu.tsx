@@ -20,7 +20,7 @@ export async function UserMenu() {
 
   return (
     <form action={logout} className="flex items-center gap-2">
-      <span className="text-sm font-bold">{nickname}님</span>
+      <Link href="/me" className="text-sm font-bold underline-offset-2 hover:underline">{nickname}님</Link>
       <button type="submit" className="rounded-full border border-gray-300 px-3 py-1.5 text-sm">
         로그아웃
       </button>
