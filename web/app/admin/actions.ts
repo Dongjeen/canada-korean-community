@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { POSTS_TAG } from "@/lib/queries";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -27,7 +28,8 @@ export async function hideTarget(targetType: TargetType, targetId: number) {
     .eq("target_id", targetId)
     .eq("status", "open");
 
-  revalidatePath("/", "layout");
+  updateTag(POSTS_TAG); // 숨긴 글이 캐시된 목록에서도 사라지게
+  revalidatePath("/admin");
 }
 
 // 신고만 닫기: 문제없음이면 'rejected', 이미 숨겨 둔 대상이면 'resolved'
@@ -47,5 +49,6 @@ export async function unhideTarget(targetType: TargetType, targetId: number) {
   const supabase = await requireAdmin();
   const { error } = await supabase.rpc("set_hidden", { p_type: targetType, p_id: targetId, p_hidden: false });
   if (error) throw new Error(error.message);
-  revalidatePath("/", "layout");
+  updateTag(POSTS_TAG);
+  revalidatePath("/admin");
 }

@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { POSTS_TAG } from "@/lib/queries";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { findProvince, isBoardId } from "@/lib/constants";
@@ -42,7 +43,7 @@ export async function createPost(_prev: FormState, formData: FormData): Promise<
     return { error: `글 등록 실패: ${error?.message ?? "알 수 없는 오류"}` };
   }
 
-  revalidatePath(`/${prov.slug}`, "layout");
+  updateTag(POSTS_TAG); // 캐시된 목록에 새 글이 바로 보이게
   redirect(`/post/${data.id}`);
 }
 
@@ -50,7 +51,7 @@ export async function deletePost(postId: number, provSlug: string) {
   const { supabase } = await requireUser();
   // RLS가 "본인 또는 관리자만 삭제"를 보장함
   await supabase.from("posts").delete().eq("id", postId);
-  revalidatePath(`/${provSlug}`, "layout");
+  updateTag(POSTS_TAG);
   redirect(`/${provSlug}`);
 }
 
@@ -71,6 +72,7 @@ export async function toggleLike(postId: number) {
     await supabase.from("likes").insert({ post_id: postId });
   }
 
+  updateTag(POSTS_TAG);
   revalidatePath(`/post/${postId}`);
 }
 
@@ -85,6 +87,7 @@ export async function addComment(postId: number, _prev: FormState, formData: For
   const { error } = await supabase.from("comments").insert({ post_id: postId, body });
   if (error) return { error: `댓글 등록 실패: ${error.message}` };
 
+  updateTag(POSTS_TAG);
   revalidatePath(`/post/${postId}`);
   return { error: null };
 }
@@ -92,6 +95,7 @@ export async function addComment(postId: number, _prev: FormState, formData: For
 export async function deleteComment(commentId: number, postId: number) {
   const { supabase } = await requireUser();
   await supabase.from("comments").delete().eq("id", commentId);
+  updateTag(POSTS_TAG);
   revalidatePath(`/post/${postId}`);
 }
 

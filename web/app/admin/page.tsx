@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { timeAgo } from "@/lib/time";
+import { TimeAgo } from "@/components/TimeAgo";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { closeReports, hideTarget, unhideTarget } from "./actions";
 
@@ -112,7 +112,7 @@ async function AdminContent() {
                 <li key={r.id}>
                   <span className="font-bold">{r.reason}</span>
                   <span className="ml-2 text-xs text-fog">{r.reporter?.nickname ?? "?"}</span>
-                  <span className="ml-2 text-xs text-fog">{timeAgo(r.created_at)}</span>
+                  <span className="ml-2 text-xs text-fog"><TimeAgo iso={r.created_at} /></span>
                 </li>
               ))}
             </ul>
