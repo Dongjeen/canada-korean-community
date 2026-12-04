@@ -1,0 +1,96 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { findProvince, isBoardId } from "@/lib/constants";
+
+export type FormState = { error: string | null };
+
+// 로그인 안 했으면 로그인 페이지로 보냄
+async function requireUser() {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub;
+  if (!userId) redirect("/login");
+  return { supabase, userId };
+}
+
+export async function createPost(_prev: FormState, formData: FormData): Promise<FormState> {
+  const { supabase } = await requireUser();
+
+  const prov = findProvince(String(formData.get("prov") ?? ""));
+  const board = String(formData.get("board") ?? "");
+  const title = String(formData.get("title") ?? "").trim();
+  const body = String(formData.get("body") ?? "").trim();
+  const price = String(formData.get("price") ?? "").trim() || null;
+
+  // DB의 check 제약과 같은 규칙을 먼저 검사 → 친절한 에러 메시지
+  if (!prov) return { error: "지역이 올바르지 않아요." };
+  if (!isBoardId(board)) return { error: "게시판을 선택해 주세요." };
+  if (title.length < 1 || title.length > 80) return { error: "제목은 1~80자로 입력해 주세요." };
+  if (body.length < 1 || body.length > 2000) return { error: "내용은 1~2000자로 입력해 주세요." };
+  if (price && price.length > 30) return { error: "가격은 30자 이내로 입력해 주세요." };
+
+  const { data, error } = await supabase
+    .from("posts")
+    .insert({ prov: prov.code, board, title, body, price })
+    .select("id")
+    .single();
+
+  if (error || !data) {
+    return { error: `글 등록 실패: ${error?.message ?? "알 수 없는 오류"}` };
+  }
+
+  revalidatePath(`/${prov.slug}`, "layout");
+  redirect(`/post/${data.id}`);
+}
+
+export async function deletePost(postId: number, provSlug: string) {
+  const { supabase } = await requireUser();
+  // RLS가 "본인 또는 관리자만 삭제"를 보장함
+  await supabase.from("posts").delete().eq("id", postId);
+  revalidatePath(`/${provSlug}`, "layout");
+  redirect(`/${provSlug}`);
+}
+
+export async function toggleLike(postId: number) {
+  const { supabase, userId } = await requireUser();
+
+  const { data: existing } = await supabase
+    .from("likes")
+    .select("post_id")
+    .eq("post_id", postId)
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (existing) {
+    await supabase.from("likes").delete().eq("post_id", postId).eq("user_id", userId);
+  } else {
+    // user_id는 DB 기본값 auth.uid()가 채움
+    await supabase.from("likes").insert({ post_id: postId });
+  }
+
+  revalidatePath(`/post/${postId}`);
+}
+
+export async function addComment(postId: number, _prev: FormState, formData: FormData): Promise<FormState> {
+  const { supabase } = await requireUser();
+  const body = String(formData.get("body") ?? "").trim();
+
+  if (body.length < 1 || body.length > 300) {
+    return { error: "댓글은 1~300자로 입력해 주세요." };
+  }
+
+  const { error } = await supabase.from("comments").insert({ post_id: postId, body });
+  if (error) return { error: `댓글 등록 실패: ${error.message}` };
+
+  revalidatePath(`/post/${postId}`);
+  return { error: null };
+}
+
+export async function deleteComment(commentId: number, postId: number) {
+  const { supabase } = await requireUser();
+  await supabase.from("comments").delete().eq("id", commentId);
+  revalidatePath(`/post/${postId}`);
+}
