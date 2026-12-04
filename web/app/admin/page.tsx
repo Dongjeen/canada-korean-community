@@ -25,11 +25,11 @@ type Target = {
 
 export default function AdminPage() {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-6">
-      <Link href="/me" className="text-sm text-gray-500">← 내 정보</Link>
-      <h1 className="mb-1 mt-3 text-2xl font-black">신고 처리</h1>
-      <p className="mb-5 text-sm text-gray-500">같은 글·댓글에 들어온 신고는 하나로 묶어서 보여 줘요.</p>
-      <Suspense fallback={<p className="py-10 text-center text-gray-400">불러오는 중...</p>}>
+    <main className="mx-auto max-w-3xl px-4 py-6 sm:px-6 lg:py-10">
+      <Link href="/me" className="text-sm font-semibold text-fog hover:text-slate">내 정보로</Link>
+      <h1 className="mt-1 text-2xl font-extrabold tracking-tight">신고 처리</h1>
+      <p className="mb-6 mt-1 text-sm text-fog">같은 글·댓글에 들어온 신고는 하나로 묶어서 보여 줘요.</p>
+      <Suspense fallback={<div className="h-48 rounded-2xl border border-frost bg-paper" aria-busy="true" />}>
         <AdminContent />
       </Suspense>
     </main>
@@ -79,7 +79,7 @@ async function AdminContent() {
   }
 
   if (groups.size === 0) {
-    return <p className="rounded-2xl border border-dashed border-gray-300 py-12 text-center text-gray-500">처리할 신고가 없어요.</p>;
+    return <p className="rounded-2xl border border-dashed border-frost bg-paper py-14 text-center text-fog">처리할 신고가 없어요.</p>;
   }
 
   return (
@@ -90,48 +90,50 @@ async function AdminContent() {
         const t = targets.get(key);
 
         return (
-          <li key={key} className="rounded-2xl border border-gray-200 p-4">
-            <div className="mb-2 flex items-center gap-2 text-xs font-bold">
-              <span className="rounded-full bg-red-600 px-2 py-1 text-white">신고 {list.length}건</span>
-              <span className="text-gray-500">{type === "post" ? "글" : "댓글"} · 작성자 {t?.author ?? "?"}</span>
-              {t?.isHidden && <span className="rounded-full bg-gray-800 px-2 py-1 text-white">숨김 상태</span>}
+          <li key={key} className="rounded-2xl border border-frost bg-paper p-5 sm:p-6">
+            <div className="mb-3 flex flex-wrap items-center gap-2 text-xs font-bold">
+              <span className="rounded-full bg-maple px-2.5 py-1 text-white">신고 {list.length}건</span>
+              <span className="text-fog">{type === "post" ? "글" : "댓글"}</span>
+              <span className="text-fog">작성자 {t?.author ?? "?"}</span>
+              {t?.isHidden && <span className="rounded-full bg-slate px-2.5 py-1 text-white">숨김 상태</span>}
             </div>
 
             {t ? (
-              <Link href={t.link} className="block rounded-xl bg-gray-50 p-3">
+              <Link href={t.link} className="block rounded-xl bg-snow p-4 hover:bg-frost/50">
                 <p className="font-bold">{t.title}</p>
-                <p className="line-clamp-3 text-sm text-gray-600">{t.body}</p>
+                <p className="mt-0.5 line-clamp-3 text-sm text-fog">{t.body}</p>
               </Link>
             ) : (
-              <p className="rounded-xl bg-gray-50 p-3 text-sm text-gray-500">이미 삭제된 대상이에요.</p>
+              <p className="rounded-xl bg-snow p-4 text-sm text-fog">이미 삭제된 대상이에요.</p>
             )}
 
             <ul className="mt-3 space-y-1 text-sm">
               {list.map((r) => (
-                <li key={r.id} className="text-gray-700">
+                <li key={r.id}>
                   <span className="font-bold">{r.reason}</span>
-                  <span className="text-gray-400"> — {r.reporter?.nickname ?? "?"} · {timeAgo(r.created_at)}</span>
+                  <span className="ml-2 text-xs text-fog">{r.reporter?.nickname ?? "?"}</span>
+                  <span className="ml-2 text-xs text-fog">{timeAgo(r.created_at)}</span>
                 </li>
               ))}
             </ul>
 
-            <div className="mt-3 flex gap-2">
+            <div className="mt-4 flex gap-2">
               {t && !t.isHidden && (
                 <form action={hideTarget.bind(null, type, targetId)} className="flex-1">
-                  <ConfirmButton message="이 내용을 숨길까요?" className="w-full rounded-full bg-red-600 py-2 text-sm font-bold text-white">
+                  <ConfirmButton message="이 내용을 숨길까요?" className="w-full rounded-full bg-maple py-2.5 text-sm font-bold text-white hover:bg-maple-dark">
                     숨기기
                   </ConfirmButton>
                 </form>
               )}
               {t?.isHidden && (
                 <form action={unhideTarget.bind(null, type, targetId)} className="flex-1">
-                  <button type="submit" className="w-full rounded-full border border-gray-300 py-2 text-sm">
+                  <button type="submit" className="w-full rounded-full border border-frost py-2.5 text-sm font-semibold hover:border-slate">
                     숨김 해제
                   </button>
                 </form>
               )}
               <form action={closeReports.bind(null, type, targetId, t?.isHidden ? "resolved" : "rejected")} className="flex-1">
-                <button type="submit" className="w-full rounded-full border border-gray-300 py-2 text-sm">
+                <button type="submit" className="w-full rounded-full border border-frost py-2.5 text-sm font-semibold hover:border-slate">
                   {t?.isHidden ? "처리 완료" : "문제없음 (반려)"}
                 </button>
               </form>

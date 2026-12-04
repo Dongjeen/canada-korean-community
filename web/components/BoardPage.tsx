@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { BOARDS, boardName, findProvince, isBoardId } from "@/lib/constants";
 import { timeAgo } from "@/lib/time";
-import { UserMenu } from "@/components/UserMenu";
 
 type Params = Promise<{ prov: string; board?: string }>;
 
@@ -21,23 +20,14 @@ type PostRow = {
   comments: { count: number }[];
 };
 
-// 정적인 틀: 상단 바만 먼저 그리고, 나머지는 Suspense로 스트리밍
+// 정적인 틀은 바로 그리고, DB가 필요한 부분만 Suspense로 스트리밍
 export function BoardPage({ params }: { params: Params }) {
   return (
-    <main className="mx-auto max-w-md pb-10">
-      <header className="sticky top-0 z-10 flex items-center gap-3 bg-white/90 px-4 py-3 backdrop-blur">
-        <Link href="/" className="rounded-full bg-black px-4 py-2 text-sm font-bold text-white">
-          ← 지역 변경
-        </Link>
-        <span className="flex-1" />
-        <Suspense fallback={<span className="text-sm text-gray-400">...</span>}>
-          <UserMenu />
-        </Suspense>
-      </header>
-      <Suspense fallback={<p className="px-4 py-10 text-center text-gray-400">글을 불러오는 중...</p>}>
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-10">
+      <Suspense fallback={<FeedSkeleton />}>
         <BoardContent params={params} />
       </Suspense>
-    </main>
+    </div>
   );
 }
 
@@ -52,7 +42,7 @@ async function BoardContent({ params }: { params: Params }) {
 
   const supabase = await createClient();
 
-  // 2) 글 목록 쿼리 (작성자 닉네임, 좋아요·댓글 수를 한 번에)
+  // 2) 글 목록 (작성자 닉네임, 좋아요·댓글 수를 한 번에)
   let postsQuery = supabase
     .from("posts")
     .select(
@@ -63,15 +53,10 @@ async function BoardContent({ params }: { params: Params }) {
     .limit(50);
   if (board !== "all") postsQuery = postsQuery.eq("board", board);
 
-  // 3) 게시판별 글 개수를 세기 위한 쿼리 (board 칼럼만)
+  // 3) 게시판별 글 개수 (board 칼럼만)
   const countsQuery = supabase.from("posts").select("board").eq("prov", prov.code);
 
-  // 두 쿼리를 동시에 보냄
   const [postsResult, countsResult] = await Promise.all([postsQuery, countsQuery]);
-
-  if (postsResult.error) {
-    return <p className="px-4 py-10 text-center text-red-600">불러오기 실패: {postsResult.error.message}</p>;
-  }
 
   const posts = (postsResult.data ?? []) as unknown as PostRow[];
   const counts: Record<string, number> = {};
@@ -80,76 +65,115 @@ async function BoardContent({ params }: { params: Params }) {
   }
   const total = countsResult.data?.length ?? 0;
 
+  const current = board === "all" ? { name: "전체 글", desc: "모든 게시판의 최신 글" } : BOARDS.find((b) => b.id === board)!;
+  const writeHref = `/${prov.slug}/write${board === "all" ? "" : `?board=${board}`}`;
+
   return (
-    <>
-      <section className="flex items-end gap-3 px-4 pt-2">
-        <div className="flex-1">
-          <h1 className="text-2xl font-black tracking-tight">{prov.name}</h1>
-          <p className="text-sm font-semibold text-gray-500">{prov.main} 중심 · {prov.cities}</p>
-        </div>
-        <Link
-          href={`/${prov.slug}/write${board === "all" ? "" : `?board=${board}`}`}
-          className="flex-none rounded-full bg-red-600 px-4 py-2 text-sm font-bold text-white"
-        >
-          + 글쓰기
+    <div className="lg:grid lg:grid-cols-[220px_1fr] lg:gap-10">
+      {/* 왼쪽: 지역 정보 + 게시판 메뉴 (모바일에서는 위쪽 가로 스크롤) */}
+      <aside className="lg:sticky lg:top-24 lg:self-start">
+        <Link href="/" className="text-sm font-semibold text-fog hover:text-slate">
+          지역 바꾸기
         </Link>
-      </section>
+        <p className="mt-1 text-2xl font-extrabold tracking-tight">{prov.name}</p>
+        <p className="text-sm text-fog">{prov.cities}</p>
 
-      {/* 게시판 칩: 링크라서 URL만 바뀌고, 새로고침해도 같은 게시판이 유지됨 */}
-      <nav className="flex gap-2 overflow-x-auto px-4 py-4" aria-label="게시판">
-        <BoardChip href={`/${prov.slug}`} active={board === "all"} label="전체" count={total} />
-        {BOARDS.map((b) => (
-          <BoardChip
-            key={b.id}
-            href={`/${prov.slug}/${b.id}`}
-            active={board === b.id}
-            label={b.name}
-            count={counts[b.id] ?? 0}
-          />
-        ))}
-      </nav>
+        <nav
+          aria-label="게시판"
+          className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:mt-7 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0"
+        >
+          <BoardLink href={`/${prov.slug}`} active={board === "all"} label="전체" count={total} />
+          {BOARDS.map((b) => (
+            <BoardLink key={b.id} href={`/${prov.slug}/${b.id}`} active={board === b.id} label={b.name} count={counts[b.id] ?? 0} />
+          ))}
+        </nav>
+      </aside>
 
-      <ul className="flex flex-col gap-3 px-4">
-        {posts.length === 0 && (
-          <li className="rounded-2xl border border-dashed border-gray-300 px-5 py-12 text-center text-gray-500">
-            아직 올라온 글이 없어요.
-          </li>
+      {/* 오른쪽: 글 목록 */}
+      <section className="mt-6 lg:mt-0">
+        <div className="mb-4 flex items-end justify-between gap-4">
+          <div>
+            <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">{current.name}</h1>
+            <p className="text-sm text-fog">{current.desc}</p>
+          </div>
+          <Link href={writeHref} className="shrink-0 rounded-full bg-maple px-5 py-2.5 text-sm font-bold text-white hover:bg-maple-dark">
+            글쓰기
+          </Link>
+        </div>
+
+        {postsResult.error ? (
+          <p className="rounded-2xl border border-frost bg-paper px-6 py-12 text-center text-maple">
+            글을 불러오지 못했어요. 잠시 후 새로고침해 주세요.
+          </p>
+        ) : posts.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-frost bg-paper px-6 py-14 text-center">
+            <p className="font-bold">아직 글이 없어요</p>
+            <p className="mt-1 text-sm text-fog">{prov.name}의 첫 글을 올려 보세요.</p>
+          </div>
+        ) : (
+          <ul className="divide-y divide-frost overflow-hidden rounded-2xl border border-frost bg-paper">
+            {posts.map((p) => (
+              <PostItem key={p.id} post={p} showBoard={board === "all"} />
+            ))}
+          </ul>
         )}
-        {posts.map((p) => (
-          <li key={p.id}>
-            <Link href={`/post/${p.id}`} className="block rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition hover:border-gray-400">
-            <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-gray-500">
-              <span className="rounded-full bg-red-50 px-2 py-1 font-extrabold text-red-700">{boardName(p.board)}</span>
-              <span>{p.author?.nickname ?? "알 수 없음"}</span>
-              <span>·</span>
-              <span>{timeAgo(p.created_at)}</span>
-            </div>
-            <p className="mb-1 text-lg font-extrabold leading-snug tracking-tight">{p.title}</p>
-            <p className="line-clamp-2 text-sm text-gray-600">{p.body}</p>
-            <div className="mt-3 flex items-center gap-3 text-xs font-semibold text-gray-500">
-              <span>조회 {p.views.toLocaleString()}</span>
-              <span>♥ {p.likes[0]?.count ?? 0}</span>
-              <span>댓글 {p.comments[0]?.count ?? 0}</span>
-              {p.price && <span className="ml-auto text-sm font-black text-red-700">{p.price}</span>}
-            </div>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </>
+      </section>
+    </div>
   );
 }
 
-function BoardChip({ href, active, label, count }: { href: string; active: boolean; label: string; count: number }) {
+function PostItem({ post: p, showBoard }: { post: PostRow; showBoard: boolean }) {
+  const commentCount = p.comments[0]?.count ?? 0;
+  const likeCount = p.likes[0]?.count ?? 0;
+
+  return (
+    <li>
+      <Link href={`/post/${p.id}`} className="flex items-start gap-4 px-5 py-4 hover:bg-snow/70 sm:px-6">
+        <div className="min-w-0 flex-1">
+          {showBoard && <p className="mb-0.5 text-xs font-bold text-spruce">{boardName(p.board)}</p>}
+          <p className="flex items-baseline text-[17px] font-bold leading-snug">
+            <span className="truncate">{p.title}</span>
+            {commentCount > 0 && <span className="ml-1.5 shrink-0 text-sm font-extrabold text-maple">{commentCount}</span>}
+          </p>
+          <p className="mt-1 line-clamp-1 text-sm text-fog">{p.body}</p>
+          <p className="mt-2 flex flex-wrap gap-x-3 text-xs text-fog">
+            <span className="font-semibold text-slate/80">{p.author?.nickname ?? "알 수 없음"}</span>
+            <span>{timeAgo(p.created_at)}</span>
+            <span>조회 {p.views.toLocaleString()}</span>
+            {likeCount > 0 && <span>좋아요 {likeCount}</span>}
+          </p>
+        </div>
+        {p.price && <span className="mt-5 shrink-0 text-[15px] font-extrabold">{p.price}</span>}
+      </Link>
+    </li>
+  );
+}
+
+function BoardLink({ href, active, label, count }: { href: string; active: boolean; label: string; count: number }) {
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`flex-none rounded-full border px-4 py-2 text-sm font-bold ${
-        active ? "border-black bg-black text-white" : "border-gray-200 bg-white text-gray-700"
+      className={`flex flex-none items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold lg:justify-between lg:rounded-lg lg:border-0 lg:px-3 ${
+        active
+          ? "border-slate bg-slate text-white lg:bg-paper lg:font-bold lg:text-slate lg:shadow-[inset_3px_0_0_var(--color-maple)]"
+          : "border-frost bg-paper text-slate/80 hover:text-slate lg:bg-transparent lg:hover:bg-paper"
       }`}
     >
-      {label} {count}
+      <span>{label}</span>
+      <span className={`text-xs ${active ? "text-white/70 lg:text-fog" : "text-fog"}`}>{count}</span>
     </Link>
+  );
+}
+
+function FeedSkeleton() {
+  return (
+    <div className="lg:grid lg:grid-cols-[220px_1fr] lg:gap-10" aria-busy="true">
+      <div className="space-y-2">
+        <div className="h-4 w-20 rounded bg-frost/70" />
+        <div className="h-7 w-32 rounded bg-frost/70" />
+      </div>
+      <div className="mt-6 h-96 rounded-2xl border border-frost bg-paper lg:mt-0" />
+    </div>
   );
 }

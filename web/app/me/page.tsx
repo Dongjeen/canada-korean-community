@@ -12,10 +12,9 @@ type BlockRow = {
 
 export default function MePage() {
   return (
-    <main className="mx-auto max-w-md px-4 py-6">
-      <Link href="/" className="text-sm text-gray-500">← 홈으로</Link>
-      <h1 className="mb-5 mt-3 text-2xl font-black">내 정보</h1>
-      <Suspense fallback={<p className="py-10 text-center text-gray-400">불러오는 중...</p>}>
+    <main className="mx-auto max-w-2xl px-4 py-6 sm:px-6 lg:py-10">
+      <h1 className="mb-5 text-2xl font-extrabold tracking-tight">내 정보</h1>
+      <Suspense fallback={<div className="h-48 rounded-2xl border border-frost bg-paper" aria-busy="true" />}>
         <MeContent />
       </Suspense>
     </main>
@@ -41,26 +40,26 @@ async function MeContent() {
 
   return (
     <>
-      <p className="text-sm text-gray-600">
-        <span className="font-bold text-gray-900">{(claims.user_metadata?.nickname as string) ?? "회원"}</span>
-        {" · "}
-        {claims.email}
-      </p>
+      <div className="rounded-2xl border border-frost bg-paper px-5 py-5 sm:px-6">
+        <p className="text-lg font-extrabold">{(claims.user_metadata?.nickname as string) ?? "회원"}</p>
+        <p className="text-sm text-fog">{claims.email}</p>
+        {isAdmin && (
+          <Link href="/admin" className="mt-4 inline-block rounded-full bg-slate px-4 py-2 text-sm font-bold text-white hover:bg-slate/85">
+            신고 처리하기
+          </Link>
+        )}
+      </div>
 
-      {isAdmin && (
-        <Link href="/admin" className="mt-4 block rounded-2xl bg-black px-4 py-3 text-center font-bold text-white">
-          관리자 페이지 · 신고 처리
-        </Link>
-      )}
-
-      <h2 className="mb-2 mt-8 font-bold">차단한 사용자 {blocks.length}</h2>
-      <ul className="divide-y divide-gray-100 rounded-2xl border border-gray-200">
-        {blocks.length === 0 && <li className="px-4 py-6 text-center text-sm text-gray-500">차단한 사용자가 없어요.</li>}
+      <h2 className="mb-2 mt-8 font-extrabold">
+        차단한 사용자 <span className="text-fog">{blocks.length}</span>
+      </h2>
+      <ul className="divide-y divide-frost overflow-hidden rounded-2xl border border-frost bg-paper">
+        {blocks.length === 0 && <li className="px-5 py-8 text-center text-sm text-fog">차단한 사용자가 없어요.</li>}
         {blocks.map((b) => (
-          <li key={b.blocked_id} className="flex items-center px-4 py-3">
-            <span className="flex-1 text-sm font-bold">{b.blocked?.nickname ?? "알 수 없음"}</span>
+          <li key={b.blocked_id} className="flex items-center px-5 py-3.5">
+            <span className="flex-1 font-semibold">{b.blocked?.nickname ?? "알 수 없음"}</span>
             <form action={unblockUser.bind(null, b.blocked_id)}>
-              <button type="submit" className="rounded-full border border-gray-300 px-3 py-1 text-xs">
+              <button type="submit" className="rounded-full border border-frost px-3 py-1.5 text-xs font-semibold hover:border-slate">
                 차단 해제
               </button>
             </form>

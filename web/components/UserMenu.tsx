@@ -9,7 +9,7 @@ export async function UserMenu() {
 
   if (!claims?.sub) {
     return (
-      <Link href="/login" className="rounded-full bg-black px-4 py-2 text-sm font-bold text-white">
+      <Link href="/login" className="rounded-full bg-slate px-4 py-2 text-sm font-bold text-white hover:bg-slate/85">
         로그인
       </Link>
     );
@@ -19,9 +19,11 @@ export async function UserMenu() {
   const nickname = (claims.user_metadata?.nickname as string | undefined) ?? "회원";
 
   return (
-    <form action={logout} className="flex items-center gap-2">
-      <Link href="/me" className="text-sm font-bold underline-offset-2 hover:underline">{nickname}님</Link>
-      <button type="submit" className="rounded-full border border-gray-300 px-3 py-1.5 text-sm">
+    <form action={logout} className="flex items-center gap-1">
+      <Link href="/me" className="rounded-full px-3 py-2 text-sm font-bold hover:bg-snow">
+        {nickname}님
+      </Link>
+      <button type="submit" className="rounded-full px-3 py-2 text-sm text-fog hover:bg-snow hover:text-slate">
         로그아웃
       </button>
     </form>

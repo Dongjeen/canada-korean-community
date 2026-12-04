@@ -12,27 +12,27 @@ export type Province = {
 };
 
 export const PROVINCES: Province[] = [
-  { code: "AB", slug: "ab", name: "앨버타", en: "Alberta", cities: "캘거리 · 에드먼턴 · 레드디어", main: "캘거리", bg: "#FFE1D6", acc: "#C81E12" },
-  { code: "BC", slug: "bc", name: "브리티시컬럼비아", en: "British Columbia", cities: "밴쿠버 · 버나비 · 리치먼드", main: "밴쿠버", bg: "#D9F0E6", acc: "#0B6B4F" },
-  { code: "ON", slug: "on", name: "온타리오", en: "Ontario", cities: "토론토 · 미시사가 · 마컴", main: "토론토", bg: "#DCE8FF", acc: "#1D4ED8" },
-  { code: "QC", slug: "qc", name: "퀘벡", en: "Quebec", cities: "몬트리올 · 라발", main: "몬트리올", bg: "#E9E2FF", acc: "#5B3ED6" },
+  { code: "AB", slug: "ab", name: "앨버타", en: "Alberta", cities: "캘거리, 에드먼턴, 레드디어", main: "캘거리", bg: "#FFE1D6", acc: "#C81E12" },
+  { code: "BC", slug: "bc", name: "브리티시컬럼비아", en: "British Columbia", cities: "밴쿠버, 버나비, 리치먼드", main: "밴쿠버", bg: "#D9F0E6", acc: "#0B6B4F" },
+  { code: "ON", slug: "on", name: "온타리오", en: "Ontario", cities: "토론토, 미시사가, 마컴", main: "토론토", bg: "#DCE8FF", acc: "#1D4ED8" },
+  { code: "QC", slug: "qc", name: "퀘벡", en: "Quebec", cities: "몬트리올, 라발", main: "몬트리올", bg: "#E9E2FF", acc: "#5B3ED6" },
   { code: "MB", slug: "mb", name: "매니토바", en: "Manitoba", cities: "위니펙", main: "위니펙", bg: "#FFEDBE", acc: "#8A5B00" },
-  { code: "SK", slug: "sk", name: "서스캐처원", en: "Saskatchewan", cities: "새스커툰 · 리자이나", main: "새스커툰", bg: "#E2F2C9", acc: "#3F6B12" },
+  { code: "SK", slug: "sk", name: "서스캐처원", en: "Saskatchewan", cities: "새스커툰, 리자이나", main: "새스커툰", bg: "#E2F2C9", acc: "#3F6B12" },
   { code: "NS", slug: "ns", name: "노바스코샤", en: "Nova Scotia", cities: "핼리팩스", main: "핼리팩스", bg: "#D6EEFA", acc: "#075E85" },
-  { code: "NB", slug: "nb", name: "뉴브런즈윅", en: "New Brunswick", cities: "멍턴 · 프레더릭턴", main: "멍턴", bg: "#FFDCE8", acc: "#9D1C4E" },
+  { code: "NB", slug: "nb", name: "뉴브런즈윅", en: "New Brunswick", cities: "멍턴, 프레더릭턴", main: "멍턴", bg: "#FFDCE8", acc: "#9D1C4E" },
   { code: "NL", slug: "nl", name: "뉴펀들랜드 래브라도", en: "Newfoundland", cities: "세인트존스", main: "세인트존스", bg: "#E4E7EC", acc: "#334155" },
   { code: "PE", slug: "pe", name: "프린스에드워드아일랜드", en: "Prince Edward Island", cities: "샬럿타운", main: "샬럿타운", bg: "#FFF0C2", acc: "#7A4A00" },
-  { code: "TERR", slug: "terr", name: "준주", en: "Territories", cities: "유콘 · 노스웨스트 · 누나부트", main: "화이트호스", bg: "#EDEDEA", acc: "#3F3F46", wide: true },
+  { code: "TERR", slug: "terr", name: "준주", en: "Territories", cities: "유콘, 노스웨스트, 누나부트", main: "화이트호스", bg: "#EDEDEA", acc: "#3F3F46", wide: true },
 ];
 
 export const BOARDS = [
-  { id: "jobs", name: "구인구직", desc: "일자리 · 알바 · 직원 구하기" },
-  { id: "market", name: "팔고사기", desc: "중고 거래 · 무료 나눔" },
-  { id: "rent", name: "렌트", desc: "집 · 콘도 · 룸렌트 찾기" },
-  { id: "homestay", name: "홈스테이", desc: "단기 숙소 · 하숙 · 민박" },
-  { id: "free", name: "자유게시판", desc: "동네 이야기 · 일상 수다" },
+  { id: "jobs", name: "구인구직", desc: "일자리, 알바, 직원 구하기" },
+  { id: "market", name: "팔고사기", desc: "중고 거래, 무료 나눔" },
+  { id: "rent", name: "렌트", desc: "집, 콘도, 룸렌트 찾기" },
+  { id: "homestay", name: "홈스테이", desc: "단기 숙소, 하숙, 민박" },
+  { id: "free", name: "자유게시판", desc: "동네 이야기, 일상 수다" },
   { id: "qna", name: "묻고 답하기", desc: "궁금한 건 물어보고 답하기" },
-  { id: "life", name: "생활정보", desc: "정착 · 면허 · 생활 꿀팁" },
+  { id: "life", name: "생활정보", desc: "정착, 면허, 생활 꿀팁" },
 ] as const;
 
 export type BoardId = (typeof BOARDS)[number]["id"];
