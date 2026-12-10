@@ -9,6 +9,7 @@ import { logout } from "@/app/login/actions";
 import { PostList } from "@/components/PostList";
 import { Panel } from "@/components/Panel";
 import { TimeAgo } from "@/components/TimeAgo";
+import { ProvCode } from "@/components/ProvCode";
 import { HomeProvForm, NicknameForm } from "./SettingsForms";
 
 type SP = Promise<{ tab?: string }>;
@@ -159,17 +160,12 @@ async function MyComments({ userId }: { userId: string }) {
   return (
     <ul>
       {comments.map((c) => {
-        const prov = c.post ? provinceByCode(c.post.prov) : undefined;
         return (
           <li key={c.id} className="border-b border-frost last:border-b-0">
             <Link href={c.post ? `/post/${c.post.id}` : "#"} className="block px-4 py-2.5 hover:bg-snow">
               <span className="line-clamp-2 text-[15px]">{c.body}</span>
               <span className="mt-0.5 flex min-w-0 gap-2.5 text-[13px] text-mist">
-                {prov && (
-                  <span className="shrink-0 font-medium" style={{ color: prov.acc }}>
-                    {prov.short}
-                  </span>
-                )}
+                {c.post && <ProvCode code={c.post.prov} />}
                 <span className="truncate text-fog">{c.post?.title ?? "삭제된 글"}</span>
                 <span className="shrink-0">
                   <TimeAgo iso={c.created_at} />

@@ -29,10 +29,12 @@ type Item = PostRow | LatestPost;
 export function BoardList({
   posts,
   showBoard,
+  showPrice = false,
   searchHref,
 }: {
   posts: Item[];
   showBoard: boolean;
+  showPrice?: boolean;
   searchHref: string; // 이 게시판에서 검색할 때 보낼 /search?... 주소 (q 앞부분)
 }) {
   const params = useSearchParams();
@@ -112,7 +114,7 @@ export function BoardList({
       {list.length === 0 ? (
         <p className="py-12 text-center text-[15px] text-fog">조건에 맞는 글이 없어요.</p>
       ) : (
-        <PostList posts={list} showBoard={showBoard} showProv={false} />
+        <PostList posts={list} showBoard={showBoard} showProv={false} showPrice={showPrice} />
       )}
 
       {pages > 1 && <Pager page={page} pages={pages} hrefFor={(n) => hrefWith({ page: String(n) })} />}

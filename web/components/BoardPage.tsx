@@ -7,6 +7,7 @@ import { getNews } from "@/lib/news";
 import { BlockedStyle } from "@/components/BlockedStyle";
 import { PostList } from "@/components/PostList";
 import { BoardList, PAGE_SIZE } from "@/components/BoardList";
+import { PRICE_BOARDS } from "@/components/PostList";
 import { NewsList } from "@/components/NewsList";
 import { BoardIcon } from "@/components/BoardIcon";
 import { Panel, PanelHead } from "@/components/Panel";
@@ -95,10 +96,11 @@ export async function BoardPage({ params }: { params: Params }) {
             </div>
           ) : (
             // 필터·페이지는 주소의 ?값을 브라우저에서 읽음. 읽기 전에는 서버가 그린 첫 페이지를 그대로 보여 줌
-            <Suspense fallback={<PostList posts={posts.slice(0, PAGE_SIZE)} showBoard={board === "all"} />}>
+            <Suspense fallback={<PostList posts={posts.slice(0, PAGE_SIZE)} showBoard={board === "all"} showPrice={PRICE_BOARDS.includes(board)} />}>
               <BoardList
                 posts={posts}
                 showBoard={board === "all"}
+                showPrice={PRICE_BOARDS.includes(board)}
                 searchHref={`/search?prov=${prov.slug}${board === "all" ? "" : `&board=${board}`}`}
               />
             </Suspense>
