@@ -52,6 +52,10 @@ async function Conversation({ params }: { params: Params }) {
   const other = (iAmStarter ? c.owner : c.starter)?.nickname ?? "알 수 없음";
   const otherId = iAmStarter ? c.owner_id : c.starter_id;
   const otherLeft = !!(iAmStarter ? c.owner_left_at : c.starter_left_at);
+  // 읽음 표시: 상대가 대화방을 마지막으로 연 시각보다 먼저 보낸 내 쪽지는 읽은 것
+  const otherReadAt = iAmStarter ? c.owner_read_at : c.starter_read_at;
+  const isRead = (m: MessageRow) => !!otherReadAt && new Date(m.created_at).getTime() <= new Date(otherReadAt).getTime();
+  const lastMine = [...messages].reverse().find((m) => m.sender_id === me);
   const { data: myBlock } = await supabase.from("blocks").select("blocked_id").eq("blocked_id", otherId).maybeSingle();
 
   return (
@@ -98,6 +102,9 @@ async function Conversation({ params }: { params: Params }) {
               </p>
               <span className="flex flex-wrap items-center gap-x-3 px-1 text-[12px] text-mist">
                 <TimeAgo iso={m.created_at} />
+                {/* 안 읽은 내 쪽지는 "안 읽음", 읽었으면 마지막 쪽지에만 "읽음" (카톡의 1처럼) */}
+                {mine && !isRead(m) && <span className="font-medium text-maple">안 읽음</span>}
+                {mine && isRead(m) && m.id === lastMine?.id && <span className="font-medium text-spruce">읽음</span>}
                 {!mine && !m.is_hidden && <ReportButton targetType="message" targetId={m.id} postId={0} />}
               </span>
             </li>

@@ -133,6 +133,8 @@
   `/all`은 캐나다 전체 목록(`lib/constants.ts`의 `CANADA`, `findArea`). `/all/write`는 글쓰기에서 지역을 고릅니다.
 - 쪽지: 글 상세 "쪽지 보내기" 또는 글쓴이 닉네임 메뉴(`components/AuthorMenu.tsx`) → `/messages/[id]`, 쪽지함 `/messages`. 쓰기는 DB 함수로만(`start_conversation`, `send_message`,
   `mark_conversation_read`, `leave_conversation`, `unread_conversation_count`). 에러는 코드(`MS001`~`MS005`) → `lib/messages.ts`.
+  읽음 기록(`mark_conversation_read`)은 저장이 끝난 뒤에 헤더 숫자를 다시 세게 합니다(`messages:read` 이벤트). 기다리지 않으면 숫자가 안 사라짐.
+  내 쪽지 아래 "안 읽음"(상대가 아직 안 연 쪽지)·"읽음"(마지막 쪽지만)은 상대의 `*_read_at`과 비교해서 표시합니다.
   대화방은 `components/MessageLive.tsx`가 5초마다 새로 읽고, 헤더 숫자는 `components/MessagesLink.tsx`가 브라우저에서 셉니다
   (서버에서 세면 모든 페이지가 DB를 한 번 더 기다림). 신고된 쪽지만 관리자가 볼 수 있습니다(RLS).
 - 첫 화면에 큰 제목·설명 문단(히어로)을 두지 않습니다. 홈은 포털형 (지역 고르기와 "내 지역"은 헤더 아래 지역 메뉴 한 곳에만. 홈에 지역 상자를 또 두면 겹침):

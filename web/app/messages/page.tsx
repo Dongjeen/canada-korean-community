@@ -7,6 +7,7 @@ import { loginHref } from "@/lib/next-path";
 import { MESSAGE_ERRORS, CONVERSATION_SELECT, type ConversationRow } from "@/lib/messages";
 import { Panel, PanelHead } from "@/components/Panel";
 import { TimeAgo } from "@/components/TimeAgo";
+import { InboxRefresh } from "@/components/MessageLive";
 
 export const metadata: Metadata = { title: "쪽지함", robots: { index: false } };
 
@@ -48,6 +49,7 @@ async function Inbox({ searchParams }: { searchParams: SP }) {
 
   return (
     <>
+      <InboxRefresh />
       {errorCode && MESSAGE_ERRORS[errorCode] && (
         <p role="alert" className="border-b border-frost bg-maple-soft px-4 py-3 text-[14px] text-maple-dark">
           {MESSAGE_ERRORS[errorCode]}
