@@ -23,11 +23,16 @@ export default async function Home() {
             <li key={p.code}>
               <Link
                 href={`/${p.slug}`}
-                className="block rounded-lg border border-frost px-3 py-2.5 text-center hover:border-slate sm:px-4 sm:py-3 sm:text-left"
+                style={{ backgroundColor: p.bg }}
+                className="block rounded-lg px-3 py-2.5 text-center ring-slate/40 hover:ring-1 sm:px-4 sm:py-3 sm:text-left"
               >
-                <span className="block text-[15px] font-medium sm:hidden">{p.short}</span>
-                <span className="hidden text-[15px] font-medium sm:block">{p.name}</span>
-                <span className="hidden truncate text-[13px] text-mist sm:block">{p.cities}</span>
+                <span className="block text-[15px] font-semibold sm:hidden" style={{ color: p.acc }}>
+                  {p.short}
+                </span>
+                <span className="hidden text-[15px] font-semibold sm:block" style={{ color: p.acc }}>
+                  {p.name}
+                </span>
+                <span className="hidden truncate text-[13px] text-slate/60 sm:block">{p.cities}</span>
               </Link>
             </li>
           ))}

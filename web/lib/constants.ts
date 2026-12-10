@@ -27,13 +27,14 @@ export const PROVINCES: Province[] = [
 ];
 
 export const BOARDS = [
-  { id: "jobs", name: "구인구직", desc: "일자리, 알바, 직원 구하기" },
-  { id: "market", name: "팔고사기", desc: "중고 거래, 무료 나눔" },
-  { id: "rent", name: "렌트", desc: "집, 콘도, 룸렌트 찾기" },
-  { id: "homestay", name: "홈스테이", desc: "단기 숙소, 하숙, 민박" },
-  { id: "free", name: "자유게시판", desc: "동네 이야기, 일상 수다" },
-  { id: "qna", name: "묻고 답하기", desc: "궁금한 건 물어보고 답하기" },
-  { id: "life", name: "생활정보", desc: "정착, 면허, 생활 꿀팁" },
+  // color: 태그 글자색, tint: 태그 배경색 (처음 프로토타입의 게시판 색)
+  { id: "jobs", name: "구인구직", desc: "일자리, 알바, 직원 구하기", color: "#B4530F", tint: "#FFEBDA" },
+  { id: "market", name: "팔고사기", desc: "중고 거래, 무료 나눔", color: "#0B6B4F", tint: "#DDF2E8" },
+  { id: "rent", name: "렌트", desc: "집, 콘도, 룸렌트 찾기", color: "#1D4ED8", tint: "#E1EBFF" },
+  { id: "homestay", name: "홈스테이", desc: "단기 숙소, 하숙, 민박", color: "#0B6B7A", tint: "#DBF2F5" },
+  { id: "free", name: "자유게시판", desc: "동네 이야기, 일상 수다", color: "#5B3ED6", tint: "#ECE6FF" },
+  { id: "qna", name: "묻고 답하기", desc: "궁금한 건 물어보고 답하기", color: "#9D1C4E", tint: "#FFE1EB" },
+  { id: "life", name: "생활정보", desc: "정착, 면허, 생활 꿀팁", color: "#8A5B00", tint: "#FFF0C8" },
 ] as const;
 
 export type BoardId = (typeof BOARDS)[number]["id"];
@@ -48,4 +49,12 @@ export function isBoardId(value: string): value is BoardId {
 
 export function boardName(id: string): string {
   return BOARDS.find((b) => b.id === id)?.name ?? "";
+}
+
+export function boardOf(id: string) {
+  return BOARDS.find((b) => b.id === id);
+}
+
+export function provinceByCode(code: string) {
+  return PROVINCES.find((p) => p.code === code);
 }
