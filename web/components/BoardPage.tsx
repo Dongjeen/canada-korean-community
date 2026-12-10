@@ -76,7 +76,7 @@ export async function BoardPage({ params }: { params: Params }) {
         </nav>
       </Panel>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <Panel aria-label={currentBoard?.name ?? "전체 글"} className="overflow-hidden">
           <PanelHead
             title={
@@ -105,7 +105,7 @@ export async function BoardPage({ params }: { params: Params }) {
           )}
         </Panel>
 
-        <aside className="space-y-3 sm:space-y-4">
+        <aside className="flex flex-col gap-3 sm:gap-4">
           {popular.length > 0 && (
             <Panel aria-labelledby="popular-title" className="overflow-hidden">
               <PanelHead id="popular-title" title={`${prov.short} 인기 글`} />
@@ -124,7 +124,7 @@ export async function BoardPage({ params }: { params: Params }) {
             </Panel>
           )}
 
-          <Panel aria-labelledby="region-news-title" className="overflow-hidden">
+          <Panel aria-labelledby="region-news-title" className="flex-1 overflow-hidden">
             <PanelHead id="region-news-title" title={`${prov.short} 한인 뉴스`} />
             <div className="px-4">
               <NewsList items={news} compact />
