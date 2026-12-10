@@ -1,9 +1,10 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getPost, getRecentPostIds, type PostDetail } from "@/lib/queries";
-import { PROVINCES } from "@/lib/constants";
+import { PROVINCES, boardOf } from "@/lib/constants";
 import { TimeAgo } from "@/components/TimeAgo";
 import { ViewCount } from "@/components/ViewCount";
 import { CommentForm } from "@/components/CommentForm";
@@ -34,6 +35,24 @@ export async function generateStaticParams() {
   const ids = await getRecentPostIds(100).catch(() => []);
   // 글이 하나도 없거나 DB에 잠깐 못 닿아도 배포가 실패하지 않게, 없는 번호 하나를 넣어 둠 (그 주소는 404)
   return ids.length > 0 ? ids.map((id) => ({ id: String(id) })) : [{ id: "0" }];
+}
+
+// 검색 결과와 카톡·페이스북 공유 미리보기에 나오는 제목·설명 (글 제목, 본문 앞부분)
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const postId = Number((await params).id);
+  if (!Number.isInteger(postId) || postId <= 0) return {};
+  const post = await getPost(postId);
+  if (!post) return { title: "없는 글", robots: { index: false } };
+  const prov = PROVINCES.find((p) => p.code === post.prov);
+  const board = boardOf(post.board);
+  const description = (post.body ?? "").replace(/\s+/g, " ").slice(0, 120);
+  const title = `${post.title} - ${prov?.short ?? ""} ${board?.name ?? ""}`.trim();
+  return {
+    title,
+    description,
+    alternates: { canonical: `/post/${post.id}` },
+    openGraph: { title, description, type: "article", publishedTime: post.created_at },
+  };
 }
 
 export default async function PostPage({ params }: { params: Params }) {
