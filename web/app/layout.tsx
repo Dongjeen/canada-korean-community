@@ -8,8 +8,8 @@ const FONT_CSS =
   "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css";
 
 export const metadata: Metadata = {
-  title: "캐나다 한인 커뮤니티",
-  description: "캐나다 주별 한인 구인구직, 렌트, 팔고사기, 생활정보",
+  title: { default: "단풍마당 - 캐나다 한인 커뮤니티", template: "%s | 단풍마당" },
+  description: "단풍마당: 캐나다 주별 한인 구인구직, 렌트, 팔고사기, 생활정보",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

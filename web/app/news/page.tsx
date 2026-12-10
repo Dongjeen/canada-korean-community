@@ -1,7 +1,7 @@
 import { getNews } from "@/lib/news";
 import { NewsList } from "@/components/NewsList";
 
-export const metadata = { title: "한인 뉴스 | 캐나다 한인 커뮤니티" };
+export const metadata = { title: "한인 뉴스" };
 
 export default async function NewsPage() {
   const items = await getNews("CANADA", 50);
