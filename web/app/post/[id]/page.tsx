@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getPost, getRecentPostIds, type PostDetail } from "@/lib/queries";
-import { PROVINCES, boardName } from "@/lib/constants";
+import { PROVINCES } from "@/lib/constants";
 import { TimeAgo } from "@/components/TimeAgo";
 import { ViewCount } from "@/components/ViewCount";
 import { CommentForm } from "@/components/CommentForm";
@@ -12,6 +12,7 @@ import { BackButton } from "@/components/BackButton";
 import { ReportButton } from "@/components/ReportButton";
 import { BlockedStyle } from "@/components/BlockedStyle";
 import { BoardTag } from "@/components/BoardTag";
+import { loginHref } from "@/lib/next-path";
 import { blockUser, deleteComment, deletePost, toggleLike } from "@/app/post/actions";
 
 type Params = Promise<{ id: string }>;
@@ -24,6 +25,10 @@ type CommentRow = {
   author: { nickname: string } | null;
 };
 
+// 미리 만들지 않은 주소(새 글 등)는 처음 열릴 때 그 자리에서 만들어도 된다는 설정.
+// 이게 없으면 캐시를 비운 뒤 다시 만들 때 Next.js가 에러(500)를 냄.
+export const instant = false;
+
 // 최근 글 100개는 빌드할 때 미리 만들어 둠. 나머지는 처음 열릴 때 만들어져 캐시됨.
 export async function generateStaticParams() {
   const ids = await getRecentPostIds(100);
@@ -32,7 +37,7 @@ export async function generateStaticParams() {
 
 export default async function PostPage({ params }: { params: Params }) {
   return (
-    <main className="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-6">
+    <main className="mx-auto max-w-6xl px-4 pb-12 pt-4 sm:px-6">
       <div className="max-w-3xl">
         <PostView params={params} />
       </div>
@@ -59,7 +64,7 @@ async function PostView({ params }: { params: Params }) {
         <BlockedStyle />
       </Suspense>
 
-      <BackButton fallback={`/${provSlug}`} label={`${prov?.name ?? ""} ${boardName(post.board)}`} />
+      <BackButton fallback={`/${provSlug}/${post.board}`} />
 
       {/* 내가 차단한 사람의 글이면 본문 대신 이 안내가 보임 (BlockedStyle이 CSS로 전환) */}
       <div data-blocked-notice={post.author_id} className="mt-6 hidden border-y border-frost py-16 text-center">
@@ -70,9 +75,9 @@ async function PostView({ params }: { params: Params }) {
       </div>
 
       <div data-author={post.author_id}>
-        <article className="mt-4">
+        <article className="mt-3">
           <header className="border-b border-frost pb-5">
-            <BoardTag board={post.board} />
+            <BoardTag board={post.board} color={prov?.acc} tint={prov?.bg} />
             <h1 className="mt-2 text-[24px] font-semibold leading-snug">{post.title}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-mist">
               <span className="font-medium text-slate">{post.author?.nickname ?? "알 수 없음"}</span>
@@ -96,7 +101,7 @@ async function PostView({ params }: { params: Params }) {
           </Suspense>
         </article>
 
-        <section className="mt-10 border-t border-slate pt-5" aria-labelledby="comments-title">
+        <section className="mt-8 border-t border-slate pt-4" aria-labelledby="comments-title">
           <Suspense fallback={<p className="py-4 text-[14px] text-mist">댓글을 불러오는 중</p>}>
             <Comments postId={post.id} />
           </Suspense>
@@ -108,7 +113,7 @@ async function PostView({ params }: { params: Params }) {
 
 function LikePlaceholder({ count }: { count: number }) {
   return (
-    <div className="mt-10">
+    <div className="mt-8">
       <span className="inline-flex items-center gap-1.5 rounded-full border border-frost px-4 py-2 text-[14px] text-mist">
         <span aria-hidden="true">♡</span>
         좋아요 {count}
@@ -131,7 +136,7 @@ async function PostActions({ post, provSlug, likeCount }: { post: PostDetail; pr
   const canModerate = !!userId && !isMine;
 
   return (
-    <div className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px]">
+    <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px]">
       {userId ? (
         <form action={toggleLike.bind(null, post.id)}>
           <button
@@ -146,7 +151,7 @@ async function PostActions({ post, provSlug, likeCount }: { post: PostDetail; pr
           </button>
         </form>
       ) : (
-        <Link href="/login" className="inline-flex items-center gap-1.5 rounded-full border border-frost px-4 py-2 hover:border-slate">
+        <Link href={loginHref(`/post/${post.id}`)} className="inline-flex items-center gap-1.5 rounded-full border border-frost px-4 py-2 hover:border-slate">
           <span aria-hidden="true">♡</span>
           좋아요 {likeCount}
         </Link>
@@ -231,7 +236,7 @@ async function Comments({ postId }: { postId: number }) {
       {userId ? (
         <CommentForm postId={postId} />
       ) : (
-        <Link href="/login" className="mt-4 block rounded-lg border border-frost py-3 text-center text-[14px] text-fog hover:border-slate hover:text-slate">
+        <Link href={loginHref(`/post/${postId}`)} className="mt-4 block rounded-lg border border-frost py-3 text-center text-[14px] text-fog hover:border-slate hover:text-slate">
           로그인하고 댓글 남기기
         </Link>
       )}

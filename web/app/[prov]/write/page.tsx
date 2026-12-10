@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { findProvince, isBoardId } from "@/lib/constants";
 import { WriteForm } from "@/components/WriteForm";
+import { loginHref } from "@/lib/next-path";
 
 type Params = Promise<{ prov: string }>;
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -11,7 +12,7 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 // /ab/write?board=rent → 앨버타에 글쓰기 (렌트 게시판 선택된 상태)
 export default function WritePage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   return (
-    <main className="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-6">
+    <main className="mx-auto max-w-6xl px-4 pb-12 pt-4 sm:px-6">
       <div className="max-w-3xl">
       <Suspense fallback={<div className="h-96" aria-busy="true" />}>
         <WriteContent params={params} searchParams={searchParams} />
@@ -29,11 +30,13 @@ async function WriteContent({ params, searchParams }: { params: Params; searchPa
   if (!prov) notFound();
 
   // 글쓰기는 로그인한 사람만
+  const defaultBoard = typeof board === "string" && isBoardId(board) ? board : "free";
+
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  if (!data?.claims?.sub) redirect("/login");
-
-  const defaultBoard = typeof board === "string" && isBoardId(board) ? board : "free";
+  if (!data?.claims?.sub) {
+    redirect(loginHref(`/${prov.slug}/write${typeof board === "string" && isBoardId(board) ? `?board=${board}` : ""}`));
+  }
 
   return (
     <>

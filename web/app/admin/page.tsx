@@ -25,19 +25,23 @@ type Target = {
 
 export default function AdminPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 pb-16 pt-6 sm:px-6 ">
+    <main className="mx-auto max-w-6xl px-4 pb-12 pt-4 sm:px-6">
+      <div className="max-w-3xl">
       <Link href="/me" className="text-[14px] font-semibold text-fog hover:text-slate">내 정보로</Link>
       <h1 className="mt-1 text-[22px] font-semibold">신고 처리</h1>
       <p className="mb-6 mt-1 text-[14px] text-fog">같은 글·댓글에 들어온 신고는 하나로 묶어서 보여 줘요.</p>
       <Suspense fallback={<div className="h-48 rounded-lg border border-frost " aria-busy="true" />}>
         <AdminContent />
       </Suspense>
+      </div>
     </main>
   );
 }
 
 async function AdminContent() {
   const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims?.claims?.sub) redirect("/login?next=%2Fadmin");
   const { data: isAdmin } = await supabase.rpc("is_admin");
   if (isAdmin !== true) redirect("/");
 

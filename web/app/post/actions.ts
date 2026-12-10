@@ -1,8 +1,8 @@
 "use server";
 
-import { revalidatePath, updateTag } from "next/cache";
+import { refresh, revalidatePath, updateTag } from "next/cache";
 import { POSTS_TAG } from "@/lib/queries";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { findProvince, isBoardId } from "@/lib/constants";
 
@@ -44,7 +44,8 @@ export async function createPost(_prev: FormState, formData: FormData): Promise<
   }
 
   updateTag(POSTS_TAG); // 캐시된 목록에 새 글이 바로 보이게
-  redirect(`/post/${data.id}`);
+  // 글쓰기 화면을 기록에서 바꿔치기 → 상세에서 뒤로 가면 글쓰기가 아니라 게시판으로
+  redirect(`/post/${data.id}`, RedirectType.replace);
 }
 
 export async function deletePost(postId: number, provSlug: string) {
@@ -52,7 +53,8 @@ export async function deletePost(postId: number, provSlug: string) {
   // RLS가 "본인 또는 관리자만 삭제"를 보장함
   await supabase.from("posts").delete().eq("id", postId);
   updateTag(POSTS_TAG);
-  redirect(`/${provSlug}`);
+  // 삭제된 글 화면을 기록에서 바꿔치기 → 뒤로 가도 지워진 글이 다시 나오지 않음
+  redirect(`/${provSlug}`, RedirectType.replace);
 }
 
 export async function toggleLike(postId: number) {
@@ -140,12 +142,12 @@ export async function blockUser(blockedId: string, redirectTo: string) {
   // 이미 차단한 사람이면(23505) 그냥 넘어감
   if (error && error.code !== "23505") throw new Error(error.message);
 
-  revalidatePath("/", "layout");
-  redirect(redirectTo);
+  refresh();
+  redirect(redirectTo, RedirectType.replace);
 }
 
 export async function unblockUser(blockedId: string) {
   const { supabase, userId } = await requireUser();
   await supabase.from("blocks").delete().eq("blocker_id", userId).eq("blocked_id", blockedId);
-  revalidatePath("/", "layout");
+  refresh();
 }
