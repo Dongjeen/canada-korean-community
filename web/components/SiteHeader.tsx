@@ -28,9 +28,7 @@ export function SiteHeader() {
           </Suspense>
         </div>
       </header>
-      <Suspense fallback={<div className="h-11 border-b border-frost bg-paper" />}>
-        <RegionNav />
-      </Suspense>
+      <RegionNav />
     </>
   );
 }

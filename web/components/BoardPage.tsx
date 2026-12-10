@@ -114,7 +114,7 @@ export async function BoardPage({ params }: { params: Params }) {
         <aside className="flex flex-col gap-3 sm:gap-4">
           {popular.length > 0 && (
             <Panel aria-labelledby="popular-title" className="overflow-hidden">
-              <PanelHead id="popular-title" icon={PanelIcons.popular} title={isAll ? "인기 글" : `${prov.short} 인기 글`} />
+              <PanelHead id="popular-title" icon={PanelIcons.popular} title={isAll ? "인기 글" : `${prov.abbr} 인기 글`} />
               <ol className="px-4">
                 {popular.map((p, i) => (
                   <li key={p.id} data-author={p.author_id} className="border-b border-frost last:border-b-0">
@@ -134,7 +134,7 @@ export async function BoardPage({ params }: { params: Params }) {
             <PanelHead
               id="region-news-title"
               icon={PanelIcons.news}
-              title={isAll ? "한인 뉴스" : `${prov.short} 한인 뉴스`}
+              title={isAll ? "한인 뉴스" : `${prov.abbr} 한인 뉴스`}
               right={<MoreLink href="/news" label="한인 뉴스 더보기" />}
             />
             <div className="px-4">

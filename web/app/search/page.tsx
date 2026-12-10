@@ -58,7 +58,8 @@ async function SearchResults({ searchParams }: { searchParams: SP }) {
               key={p.code}
               href={`/search?q=${encodeURIComponent(term)}&prov=${p.slug}${boardQs}`}
               active={prov?.code === p.code}
-              label={p.short}
+              label={p.abbr}
+              full={p.name}
               color={p.acc}
               tint={p.bg}
             />
@@ -86,10 +87,11 @@ async function SearchResults({ searchParams }: { searchParams: SP }) {
   );
 }
 
-function RegionChip({ href, active, label, color, tint }: { href: string; active: boolean; label: string; color?: string; tint?: string }) {
+function RegionChip({ href, active, label, full, color, tint }: { href: string; active: boolean; label: string; full?: string; color?: string; tint?: string }) {
   return (
     <Link
       href={href}
+      title={full}
       aria-current={active ? "page" : undefined}
       className={`shrink-0 rounded-md border px-3 py-1.5 text-[13.5px] ${active ? "font-semibold" : "border-line text-slate hover:bg-snow"}`}
       style={active ? { color: color ?? "#24262b", backgroundColor: tint ?? "#eceef1", borderColor: color ?? "#24262b" } : undefined}
