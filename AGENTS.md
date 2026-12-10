@@ -31,7 +31,8 @@
 - 로그인 정보나 사람마다 다른 데이터(좋아요 여부, 내 글인지, 차단 목록)를 읽는 부분은
   **`<Suspense>`로 감싼 별도 async 컴포넌트**에 둡니다. 예: `web/app/post/[id]/page.tsx`의 `PostActions`
 - 글·댓글·좋아요를 바꾸는 서버 액션은 `updateTag(POSTS_TAG)`로 캐시를 비웁니다.
-- 캐시 함수는 `"use cache: remote"`를 씁니다. 그냥 `"use cache"`는 서버 한 대의 메모리에만 남아서
+- 캐시 함수는 `"use cache: remote"`와 `cacheLife(LIVE)`(30초)를 씁니다. 5분으로 두었더니 조회수가 안 오르는 것처럼 보였습니다.
+  그냥 `"use cache"`는 쓰지 않습니다. 그냥 `"use cache"`는 서버 한 대의 메모리에만 남아서
   Vercel에서는 캐시가 자주 비고, 그때마다 캐나다 DB까지 다녀와 느려집니다.
 - `web/proxy.ts`(→ `lib/supabase/proxy.ts`)는 모든 요청 앞에서 사용자와 가까운 서버에서 돕니다. 여기서 DB나 Supabase를
   부르면 모든 클릭이 느려집니다. 지금은 로그인 토큰이 곧 만료될 때만 Supabase에 갑니다. 여기에 다른 조회를 넣지 마세요.
@@ -103,4 +104,9 @@
 - 모바일 우선입니다. 기본 클래스는 휴대폰, `sm:`/`lg:`는 넓은 화면입니다.
 - 메타 정보를 `A · B · C`처럼 가운뎃점으로 잇지 말고 간격(`gap-2.5`, `gap-x-3`)으로 나눕니다.
 - 문구는 있는 그대로 씁니다 ("로그인", "회원가입", "글 올리기"). 광고 문구, 이모지, 화살표(→)를 붙이지 않습니다.
-- 첫 화면에 큰 제목·설명 문단(히어로)을 두지 않습니다. 홈은 지역 바로가기와 최신 글입니다.
+- 첫 화면에 큰 제목·설명 문단(히어로)을 두지 않습니다. 홈은 포털형: 지역 바로가기(+ 로그인 시 "내 지역") →
+  [최신 글 | 인기 글·뉴스] → 게시판별 최신 글 상자(`components/BoardBox.tsx`).
+- 24시간 안의 새 글에는 `components/NewBadge.tsx`("N")를 붙입니다. 지금 시각이 필요해서 브라우저에서 계산합니다.
+- 검색은 `/search?q=&prov=`(`lib/queries.ts`의 `searchPosts`). 검색어는 `cleanQuery`로 PostgREST 필터를 깨는 문자를 지웁니다.
+- 내 정보(`/me`)는 탭(`?tab=posts|comments|likes|settings`). 닉네임을 바꾸면 `profiles`와 `auth.updateUser` 둘 다 바꾸고
+  `refreshSession()`으로 새 토큰을 받아야 헤더에 바로 반영됩니다.
