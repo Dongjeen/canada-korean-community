@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { BOARDS, PROVINCES, provinceByCode } from "@/lib/constants";
-import { getLatestByBoard, getLatestPosts, getPopularPosts } from "@/lib/queries";
+import { getLatestByBoard, getLatestPosts, getPopularPosts, getRecentComments } from "@/lib/queries";
 import { getNews } from "@/lib/news";
 import { PostList } from "@/components/PostList";
 import { NewsList } from "@/components/NewsList";
@@ -9,17 +9,19 @@ import { BlockedStyle } from "@/components/BlockedStyle";
 import { Panel, PanelHead } from "@/components/Panel";
 import { BoardBox } from "@/components/BoardBox";
 import { MyRegion } from "@/components/MyRegion";
+import { RecentComments } from "@/components/RecentComments";
 
 // 홈 (포털형): 지역 바로가기 → [최신 글 | 인기 글·뉴스] → 게시판별 최신 글 상자들
 export default async function Home() {
-  const [latest, popular, byBoard, news] = await Promise.all([
-    getLatestPosts(15),
+  const [latest, popular, byBoard, news, comments] = await Promise.all([
+    getLatestPosts(20),
     getPopularPosts(8),
     getLatestByBoard(
       BOARDS.map((b) => b.id),
       5
     ),
-    getNews("CANADA", 8),
+    getNews("CANADA", 6),
+    getRecentComments(5),
   ]);
 
   return (
@@ -59,7 +61,8 @@ export default async function Home() {
         </ul>
       </Panel>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+      {/* 두 칸의 아래 끝을 맞춤: 오른쪽 마지막 상자(뉴스)가 남는 높이를 채움 → 회색 빈칸이 생기지 않음 */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Panel aria-labelledby="latest-title" className="overflow-hidden">
           <PanelHead id="latest-title" title="캐나다 전체 최신 글" />
           {latest.length === 0 ? (
@@ -69,7 +72,7 @@ export default async function Home() {
           )}
         </Panel>
 
-        <aside className="space-y-3 sm:space-y-4">
+        <aside className="flex flex-col gap-3 sm:gap-4">
           {popular.length > 0 && (
             <Panel aria-labelledby="popular-title" className="overflow-hidden">
               <PanelHead id="popular-title" title="인기 글" />
@@ -94,7 +97,7 @@ export default async function Home() {
             </Panel>
           )}
 
-          <Panel aria-labelledby="news-title" className="overflow-hidden">
+          <Panel aria-labelledby="news-title" className="flex-1 overflow-hidden">
             <PanelHead
               id="news-title"
               title="한인 뉴스"
@@ -112,10 +115,12 @@ export default async function Home() {
       </div>
 
       {/* 게시판별 최신 글 */}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+      {/* 게시판별 상자 7개 + 최근 댓글 1개 = 8개: 2칸·4칸으로 나눠 떨어져서 빈자리가 없음 */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         {BOARDS.map((b) => (
           <BoardBox key={b.id} board={b} posts={byBoard[b.id] ?? []} />
         ))}
+        <RecentComments comments={comments} />
       </div>
     </main>
   );

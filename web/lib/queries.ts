@@ -166,3 +166,26 @@ export async function searchPosts(q: string, provCode?: string, board?: string) 
   if (error) throw new Error(error.message);
   return (data ?? []) as unknown as LatestPost[];
 }
+
+export type RecentComment = {
+  id: number;
+  body: string;
+  created_at: string;
+  author_id: string;
+  author: { nickname: string } | null;
+  post: { id: number; title: string; prov: string } | null;
+};
+
+// 홈의 "최근 댓글" 상자: 어느 글에 무슨 댓글이 달렸는지 (한국 커뮤니티에 흔한 구성)
+export async function getRecentComments(limit: number) {
+  "use cache: remote";
+  cacheLife(LIVE);
+  cacheTag(POSTS_TAG);
+
+  const { data } = await createPublicClient()
+    .from("comments")
+    .select("id, body, created_at, author_id, author:profiles!comments_author_id_fkey(nickname), post:posts(id, title, prov)")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  return (data ?? []) as unknown as RecentComment[];
+}

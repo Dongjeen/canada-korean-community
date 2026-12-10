@@ -113,7 +113,9 @@
 - 메타 정보를 `A · B · C`처럼 가운뎃점으로 잇지 말고 간격(`gap-2.5`, `gap-x-3`)으로 나눕니다.
 - 문구는 있는 그대로 씁니다 ("로그인", "회원가입", "글 올리기"). 광고 문구, 이모지, 화살표(→)를 붙이지 않습니다.
 - 첫 화면에 큰 제목·설명 문단(히어로)을 두지 않습니다. 홈은 포털형: 지역 바로가기(+ 로그인 시 "내 지역") →
-  [최신 글 | 인기 글·뉴스] → 게시판별 최신 글 상자(`components/BoardBox.tsx`).
+  [최신 글 | 인기 글·뉴스] → 게시판별 최신 글 상자(`components/BoardBox.tsx`) 7개 + 최근 댓글(`components/RecentComments.tsx`) 1개.
+- 빈 회색 칸이 생기지 않게: 두 칸 그리드는 `items-start`를 쓰지 않고(같은 높이로 늘어남), 오른쪽 마지막 상자에 `flex-1`.
+  아래 상자는 8개라 2칸·4칸으로 나눠 떨어짐. 상자 수를 바꾸면 칸 수도 같이 맞출 것.
 - 24시간 안의 새 글에는 `components/NewBadge.tsx`("N")를 붙입니다. 지금 시각이 필요해서 브라우저에서 계산합니다.
 - 검색은 `/search?q=&prov=`(`lib/queries.ts`의 `searchPosts`). 검색어는 `cleanQuery`로 PostgREST 필터를 깨는 문자를 지웁니다.
 - 내 정보(`/me`)는 탭(`?tab=posts|comments|likes|settings`). 닉네임을 바꾸면 `profiles`와 `auth.updateUser` 둘 다 바꾸고
