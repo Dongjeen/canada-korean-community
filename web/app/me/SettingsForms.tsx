@@ -5,7 +5,7 @@ import { PROVINCES } from "@/lib/constants";
 import { updateHomeProv, updateNickname, type SettingsState } from "./actions";
 
 const initial: SettingsState = { error: null };
-const field = "h-11 w-full rounded-lg border border-frost bg-paper px-3 text-[15px] outline-none focus:border-slate";
+const field = "h-11 w-full rounded-lg border border-line bg-paper px-3 text-[15px] outline-none focus:border-slate";
 const button = "h-11 shrink-0 rounded-lg bg-slate px-4 text-[15px] font-medium text-white hover:bg-slate/85 disabled:opacity-50";
 
 function Result({ state }: { state: SettingsState }) {

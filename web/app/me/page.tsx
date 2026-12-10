@@ -211,13 +211,13 @@ async function Settings({ nickname, homeProv }: { nickname: string; homeProv: st
         <h2 className="mb-1.5 text-[14px] font-medium">
           차단한 사용자 <span className="font-normal text-fog">{blocks.length}</span>
         </h2>
-        <ul className="divide-y divide-frost rounded-lg border border-frost">
+        <ul className="divide-y divide-frost rounded-lg border border-line">
           {blocks.length === 0 && <li className="px-4 py-5 text-center text-[14px] text-fog">차단한 사용자가 없어요.</li>}
           {blocks.map((b) => (
             <li key={b.blocked_id} className="flex items-center px-4 py-2.5">
               <span className="flex-1 text-[15px]">{b.blocked?.nickname ?? "알 수 없음"}</span>
               <form action={unblockUser.bind(null, b.blocked_id)}>
-                <button type="submit" className="rounded-md border border-frost px-3 py-1.5 text-[13.5px] hover:bg-snow">
+                <button type="submit" className="rounded-md border border-line px-3 py-1.5 text-[13.5px] hover:bg-snow">
                   차단 해제
                 </button>
               </form>
@@ -228,7 +228,7 @@ async function Settings({ nickname, homeProv }: { nickname: string; homeProv: st
 
       <form action={logout} className="border-t border-frost pt-5">
         <input type="hidden" name="next" value="/" />
-        <button type="submit" className="h-11 w-full rounded-lg border border-frost text-[15px] hover:bg-snow">
+        <button type="submit" className="h-11 w-full rounded-lg border border-line text-[15px] hover:bg-snow">
           로그아웃
         </button>
       </form>

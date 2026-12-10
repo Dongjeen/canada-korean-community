@@ -33,13 +33,13 @@ export function ReportButton({
   }
 
   return (
-    <form action={action} className="mt-2 w-full basis-full space-y-2 rounded-lg border border-frost bg-snow p-3 text-[14px]">
+    <form action={action} className="mt-2 w-full basis-full space-y-2 rounded-lg border border-line bg-snow p-3 text-[14px]">
       <select
         name="category"
         required
         defaultValue=""
         aria-label="신고 사유"
-        className="w-full rounded-lg border border-frost bg-paper px-3 py-2 text-[14px]"
+        className="w-full rounded-lg border border-line bg-paper px-3 py-2 text-[14px]"
       >
         <option value="" disabled>신고 사유 선택</option>
         {CATEGORIES.map((c) => (
@@ -51,11 +51,11 @@ export function ReportButton({
         maxLength={200}
         placeholder="자세한 내용 (선택)"
         aria-label="자세한 내용"
-        className="w-full rounded-lg border border-frost bg-paper px-3 py-2 text-[14px]"
+        className="w-full rounded-lg border border-line bg-paper px-3 py-2 text-[14px]"
       />
       {state.error && <p className="text-[13px] text-maple">{state.error}</p>}
       <div className="flex gap-2">
-        <button type="button" onClick={() => setOpen(false)} className="flex-1 rounded-lg border border-frost bg-paper py-2 text-[14px]">
+        <button type="button" onClick={() => setOpen(false)} className="flex-1 rounded-lg border border-line bg-paper py-2 text-[14px]">
           취소
         </button>
         <button type="submit" disabled={pending} className="flex-1 rounded-lg bg-slate py-2 text-[14px] font-medium text-white disabled:opacity-50">

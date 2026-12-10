@@ -5,7 +5,7 @@ import { login, signup, type AuthState } from "./actions";
 
 const initialState: AuthState = { error: null };
 const field =
-  "h-12 w-full rounded-lg border border-frost px-3.5 text-[16px] placeholder:text-mist focus:border-slate focus:outline-none";
+  "h-12 w-full rounded-lg border border-line px-3.5 text-[16px] placeholder:text-mist focus:border-slate focus:outline-none";
 
 export function LoginForm({ next }: { next: string }) {
   const [mode, setMode] = useState<"login" | "signup">("login");
