@@ -56,7 +56,7 @@ async function Inbox({ searchParams }: { searchParams: SP }) {
       {rows.length === 0 ? (
         <div className="px-4 py-16 text-center">
           <p className="text-[15px] text-fog">아직 주고받은 쪽지가 없어요.</p>
-          <p className="mt-1 text-[13.5px] text-mist">글 아래의 "쪽지 보내기"로 글쓴이에게 쪽지를 보낼 수 있어요.</p>
+          <p className="mt-1 text-[13.5px] text-mist">글쓴이 닉네임이나 글 아래의 &quot;쪽지 보내기&quot;로 글쓴이에게 쪽지를 보낼 수 있어요.</p>
         </div>
       ) : (
         <ul>

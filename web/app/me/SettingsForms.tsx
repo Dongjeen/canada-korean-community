@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { PROVINCES } from "@/lib/constants";
 import { updateHomeProv, updateNickname, type SettingsState } from "./actions";
 
@@ -34,10 +34,14 @@ export function NicknameForm({ current }: { current: string }) {
 
 export function HomeProvForm({ current }: { current: string | null }) {
   const [state, action, pending] = useActionState(updateHomeProv, initial);
+  // 저장되면 헤더의 지역 메뉴가 "내 지역"을 다시 읽게 알림
+  useEffect(() => {
+    if (state.message) window.dispatchEvent(new Event("home-prov:changed"));
+  }, [state]);
   return (
     <form action={action}>
       <label htmlFor="home_prov" className="mb-1.5 block text-[14px] font-medium">
-        내 지역 <span className="font-normal text-fog">홈에 바로가기로 보여요</span>
+        내 지역 <span className="font-normal text-fog">위쪽 지역 메뉴에 바로가기로 보여요</span>
       </label>
       <div className="flex gap-2">
         <select id="home_prov" name="home_prov" defaultValue={current ?? ""} className={field}>

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { BOARDS, PROVINCES } from "@/lib/constants";
+import { BOARDS } from "@/lib/constants";
 import { getLatestByBoard, getLatestPosts, getPopularPosts, getRecentComments } from "@/lib/queries";
 import { getNews } from "@/lib/news";
 import { PostList } from "@/components/PostList";
@@ -8,11 +8,10 @@ import { NewsList } from "@/components/NewsList";
 import { BlockedStyle } from "@/components/BlockedStyle";
 import { MoreLink, Panel, PanelHead, PanelIcons } from "@/components/Panel";
 import { BoardBox } from "@/components/BoardBox";
-import { MyRegion } from "@/components/MyRegion";
 import { ProvCode } from "@/components/ProvCode";
 import { RecentComments } from "@/components/RecentComments";
 
-// 홈 (포털형): 지역 바로가기 → [최신 글 | 인기 글·뉴스] → 게시판별 최신 글 상자들
+// 홈 (포털형): [최신 글 | 인기 글·뉴스] → 게시판별 최신 글 상자들. 지역 고르기는 헤더 아래 지역 메뉴(RegionNav) 한 곳에서
 export default async function Home() {
   const [latest, popular, byBoard, news, comments] = await Promise.all([
     getLatestPosts(20),
@@ -30,40 +29,6 @@ export default async function Home() {
       <Suspense fallback={null}>
         <BlockedStyle />
       </Suspense>
-
-      <Panel aria-labelledby="regions-title" className="overflow-hidden">
-        <div className="flex items-center gap-2 border-b border-frost px-4 py-2.5">
-          <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-snow text-slate">
-            {PanelIcons.region}
-          </span>
-          <h1 id="regions-title" className="flex-1 text-[15px] font-semibold">
-            지역 게시판
-          </h1>
-          <Suspense fallback={null}>
-            <MyRegion />
-          </Suspense>
-        </div>
-        <ul className="grid grid-cols-3 gap-2 p-4 sm:grid-cols-4 lg:grid-cols-6">
-          {PROVINCES.map((p) => (
-            <li key={p.code}>
-              <Link
-                href={`/${p.slug}`}
-                style={{ backgroundColor: p.bg }}
-                className="block rounded-lg px-3 py-2 ring-slate/25 transition-shadow hover:ring-1"
-              >
-                <span className="block truncate text-[15px] font-semibold" style={{ color: p.acc }}>
-                  <span className="sm:hidden">{p.short}</span>
-                  <span className="hidden sm:inline">{p.name}</span>
-                </span>
-                <span className="block truncate text-[12.5px] text-slate/80">
-                  <span className="sm:hidden">{p.main}</span>
-                  <span className="hidden sm:inline">{p.cities}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Panel>
 
       {/* 두 칸의 아래 끝을 맞춤: 오른쪽 마지막 상자(뉴스)가 남는 높이를 채움 → 회색 빈칸이 생기지 않음 */}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">

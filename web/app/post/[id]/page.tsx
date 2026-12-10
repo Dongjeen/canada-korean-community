@@ -13,6 +13,7 @@ import { BackButton } from "@/components/BackButton";
 import { ReportButton } from "@/components/ReportButton";
 import { BlockedStyle } from "@/components/BlockedStyle";
 import { BoardTag } from "@/components/BoardTag";
+import { AuthorMenu } from "@/components/AuthorMenu";
 import { loginHref } from "@/lib/next-path";
 import { blockUser, deleteComment, deletePost, toggleLike } from "@/app/post/actions";
 import { startConversation } from "@/app/messages/actions";
@@ -101,7 +102,11 @@ async function PostView({ params }: { params: Params }) {
             <BoardTag board={post.board} />
             <h1 className="mt-2 text-[24px] font-semibold leading-snug">{post.title}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-mist">
-              <span className="font-medium text-slate">{post.author?.nickname ?? "알 수 없음"}</span>
+              {post.author ? (
+                <AuthorMenu nickname={post.author.nickname} authorId={post.author_id} postId={post.id} />
+              ) : (
+                <span className="font-medium text-slate">알 수 없음</span>
+              )}
               <TimeAgo iso={post.created_at} />
               <ViewCount postId={post.id} initial={post.views} />
             </div>
