@@ -31,8 +31,9 @@ export const instant = false;
 
 // 최근 글 100개는 빌드할 때 미리 만들어 둠. 나머지는 처음 열릴 때 만들어져 캐시됨.
 export async function generateStaticParams() {
-  const ids = await getRecentPostIds(100);
-  return ids.map((id) => ({ id: String(id) }));
+  const ids = await getRecentPostIds(100).catch(() => []);
+  // 글이 하나도 없거나 DB에 잠깐 못 닿아도 배포가 실패하지 않게, 없는 번호 하나를 넣어 둠 (그 주소는 404)
+  return ids.length > 0 ? ids.map((id) => ({ id: String(id) })) : [{ id: "0" }];
 }
 
 export default async function PostPage({ params }: { params: Params }) {

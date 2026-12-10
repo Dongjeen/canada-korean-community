@@ -3,6 +3,7 @@ import { provinceByCode } from "@/lib/constants";
 import { BoardTag } from "@/components/BoardTag";
 import type { PostRow } from "@/lib/queries";
 import { TimeAgo } from "@/components/TimeAgo";
+import { NewBadge } from "@/components/NewBadge";
 
 type Item = PostRow & { prov?: string };
 
@@ -63,6 +64,7 @@ function PostItem({
           )}
           {showBoard && <BoardTag board={p.board} />}
           <span className="truncate text-[15px]">{p.title}</span>
+          <NewBadge iso={p.created_at} />
           {commentCount > 0 && <span className="shrink-0 text-[13px] font-semibold text-maple">{commentCount}</span>}
           {p.price && <span className="ml-auto shrink-0 pl-3 text-[14px] font-semibold lg:pr-4">{p.price}</span>}
         </span>
