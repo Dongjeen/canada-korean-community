@@ -30,7 +30,7 @@ export default function AdminPage() {
       <Link href="/me" className="text-[14px] font-semibold text-fog hover:text-slate">내 정보로</Link>
       <h1 className="mt-1 text-[22px] font-semibold">신고 처리</h1>
       <p className="mb-6 mt-1 text-[14px] text-fog">같은 글·댓글에 들어온 신고는 하나로 묶어서 보여 줘요.</p>
-      <Suspense fallback={<div className="h-48 rounded-lg border border-frost " aria-busy="true" />}>
+      <Suspense fallback={<div className="h-48 rounded-lg border border-line " aria-busy="true" />}>
         <AdminContent />
       </Suspense>
       </div>
@@ -83,7 +83,7 @@ async function AdminContent() {
   }
 
   if (groups.size === 0) {
-    return <p className="rounded-lg border border-dashed border-frost py-14 text-center text-fog">처리할 신고가 없어요.</p>;
+    return <p className="rounded-lg border border-dashed border-line py-14 text-center text-fog">처리할 신고가 없어요.</p>;
   }
 
   return (
@@ -94,7 +94,7 @@ async function AdminContent() {
         const t = targets.get(key);
 
         return (
-          <li key={key} className="rounded-lg border border-frost p-5 sm:p-6">
+          <li key={key} className="rounded-lg border border-line p-5 sm:p-6">
             <div className="mb-3 flex flex-wrap items-center gap-2 text-[13px] font-medium">
               <span className="rounded-full bg-maple px-2.5 py-1 text-white">신고 {list.length}건</span>
               <span className="text-fog">{type === "post" ? "글" : "댓글"}</span>
@@ -131,13 +131,13 @@ async function AdminContent() {
               )}
               {t?.isHidden && (
                 <form action={unhideTarget.bind(null, type, targetId)} className="flex-1">
-                  <button type="submit" className="w-full rounded-full border border-frost py-2.5 text-[14px] font-semibold hover:border-slate">
+                  <button type="submit" className="w-full rounded-full border border-line py-2.5 text-[14px] font-semibold hover:border-slate">
                     숨김 해제
                   </button>
                 </form>
               )}
               <form action={closeReports.bind(null, type, targetId, t?.isHidden ? "resolved" : "rejected")} className="flex-1">
-                <button type="submit" className="w-full rounded-full border border-frost py-2.5 text-[14px] font-semibold hover:border-slate">
+                <button type="submit" className="w-full rounded-full border border-line py-2.5 text-[14px] font-semibold hover:border-slate">
                   {t?.isHidden ? "처리 완료" : "문제없음 (반려)"}
                 </button>
               </form>

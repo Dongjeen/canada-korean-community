@@ -12,14 +12,15 @@ export function SiteHeader() {
         </Link>
         <span className="flex-1" />
         {/* 검색은 오른쪽 버튼 (게시판 안에서는 목록 위 검색칸) */}
-        <Link href="/search" aria-label="검색" className="flex items-center gap-1.5 rounded-md p-2 text-fog hover:bg-snow hover:text-slate sm:px-3">
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        {/* 버튼마다 테두리를 둘러서 제목·글자와 구분되게 (앱 헤더와 같은 모양) */}
+        <Link href="/search" aria-label="검색" className="flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-lg border border-line text-slate hover:bg-snow sm:px-3">
+          <svg viewBox="0 0 24 24" className="h-[19px] w-[19px]" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" strokeLinecap="round" />
           </svg>
-          <span className="hidden text-[15px] sm:inline">검색</span>
+          <span className="hidden text-[14px] font-medium sm:inline">검색</span>
         </Link>
-        <Suspense fallback={<span className="h-8 w-14" />}>
+        <Suspense fallback={<span className="h-9 w-16" />}>
           <UserMenu />
         </Suspense>
       </div>

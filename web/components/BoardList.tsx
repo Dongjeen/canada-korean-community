@@ -71,7 +71,7 @@ export function BoardList({
   return (
     <div id="list">
       <div className="flex flex-wrap items-center gap-2 border-b border-frost px-4 py-2.5">
-        <div role="radiogroup" aria-label="정렬" className="flex rounded-lg bg-snow p-0.5">
+        <div role="radiogroup" aria-label="정렬" className="flex rounded-lg bg-canvas p-0.5">
           {SORTS.map((s) => (
             <button
               key={s.id}
@@ -79,7 +79,7 @@ export function BoardList({
               role="radio"
               aria-checked={sort === s.id}
               onClick={() => router.replace(hrefWith({ sort: s.id, page: null }), { scroll: false })}
-              className={`rounded-md px-2.5 py-1 text-[13.5px] ${sort === s.id ? "bg-paper font-medium text-slate shadow-[0_0_0_1px_var(--color-frost)]" : "text-fog hover:text-slate"}`}
+              className={`rounded-md px-2.5 py-1 text-[13.5px] ${sort === s.id ? "bg-paper font-medium text-slate shadow-[0_0_0_1px_var(--color-line)]" : "text-fog hover:text-slate"}`}
             >
               {s.name}
             </button>
@@ -89,7 +89,7 @@ export function BoardList({
           aria-label="기간"
           value={period.id}
           onChange={(e) => router.replace(hrefWith({ period: e.target.value, page: null }), { scroll: false })}
-          className="h-8 rounded-lg border border-frost bg-paper px-2 text-[13.5px] text-slate"
+          className="h-8 rounded-lg border border-line bg-paper px-2 text-[13.5px] text-slate"
         >
           {PERIODS.map((p) => (
             <option key={p.id} value={p.id}>
@@ -106,7 +106,7 @@ export function BoardList({
             placeholder="이 게시판에서 검색"
             aria-label="이 게시판에서 검색"
             maxLength={40}
-            className="h-9 w-full rounded-lg border border-frost bg-paper px-2.5 text-[14px] outline-none placeholder:text-mist focus:border-slate sm:h-8 sm:w-44 sm:text-[13.5px]"
+            className="h-9 w-full rounded-lg border border-line bg-paper px-2.5 text-[14px] outline-none placeholder:text-mist focus:border-slate sm:h-8 sm:w-44 sm:text-[13.5px]"
           />
         </form>
       </div>

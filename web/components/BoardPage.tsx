@@ -156,7 +156,7 @@ function CategoryButton({
         href={href}
         aria-current={active ? "page" : undefined}
         className={`flex flex-col items-center justify-center gap-1 rounded-lg border px-1 py-2 text-[13.5px] sm:text-[14.5px] lg:py-2.5 ${
-          active ? "font-semibold" : "border-frost text-slate hover:bg-snow"
+          active ? "font-semibold" : "border-line text-slate hover:bg-snow"
         }`}
         style={active ? { backgroundColor: board.tint, borderColor: board.color, color: board.color } : undefined}
       >

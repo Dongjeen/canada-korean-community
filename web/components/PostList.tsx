@@ -78,31 +78,50 @@ function PostItem({
           {showProv && p.prov && <ProvCode code={p.prov} />}
           {showBoard && <BoardTag board={p.board} />}
           <span className="truncate text-[15px]">{p.title}</span>
+          {commentCount > 0 && <span className="ml-0.5 shrink-0 text-[13px] font-semibold text-maple">{commentCount}</span>}
           <NewBadge iso={p.created_at} />
-          {commentCount > 0 && <span className="shrink-0 text-[13px] font-semibold text-maple">{commentCount}</span>}
         </span>
 
         {/* PC: 가격 칸 */}
         {showPrice && <span className="hidden pr-4 text-right text-[14px] font-semibold lg:block">{price ?? ""}</span>}
 
         {/* 휴대폰: 둘째 줄(가격이 있으면 맨 앞) / PC: 표 칸 */}
-        <span className="mt-0.5 flex gap-2.5 text-[13px] text-mist lg:contents">
+        {/* 글쓴이는 진한 회색, 좋아요·조회는 휴대폰에서 글자 대신 작은 그림 + 숫자 (앱과 같음) */}
+        <span className="mt-1 flex items-center gap-3 text-[13px] text-mist lg:contents">
           {price && <span className="font-semibold text-slate lg:hidden">{price}</span>}
-          <span className="truncate lg:text-[14px] lg:text-fog">{nickname}</span>
+          <span className="max-w-36 truncate font-medium text-fog lg:max-w-none lg:text-[14px] lg:font-normal">{nickname}</span>
           <span className="lg:text-[13px]">
             <TimeAgo iso={p.created_at} />
           </span>
           {/* 좋아요: 휴대폰은 1 이상일 때만, PC는 표 칸이라 항상 */}
-          <span className={`lg:text-right lg:text-[13px] ${likeCount > 0 ? "" : "hidden lg:inline"}`}>
-            <span className="lg:hidden">좋아요 </span>
+          <span aria-label={`좋아요 ${likeCount}`} className={`items-center gap-[3px] lg:block lg:text-right lg:text-[13px] ${likeCount > 0 ? "flex" : "hidden"}`}>
+            <HeartIcon />
             {likeCount}
           </span>
-          <span className="lg:text-right lg:text-[13px]">
-            <span className="lg:hidden">조회 </span>
+          <span aria-label="조회" className="flex items-center gap-[3px] lg:block lg:text-right lg:text-[13px]">
+            <EyeIcon />
             <LiveViewCount id={p.id} initial={p.views} />
           </span>
         </span>
       </Link>
     </li>
+  );
+}
+
+// 휴대폰 목록의 좋아요·조회 그림 (PC는 표 머리에 "좋아요" "조회" 글자가 있어 숨김)
+function HeartIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-[13px] w-[13px] lg:hidden" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />
+    </svg>
+  );
+}
+
+function EyeIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-[14px] w-[14px] lg:hidden" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+      <circle cx="12" cy="12" r="2.8" />
+    </svg>
   );
 }

@@ -91,7 +91,7 @@ function RegionChip({ href, active, label, color, tint }: { href: string; active
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`shrink-0 rounded-md border px-3 py-1.5 text-[13.5px] ${active ? "font-semibold" : "border-frost text-slate hover:bg-snow"}`}
+      className={`shrink-0 rounded-md border px-3 py-1.5 text-[13.5px] ${active ? "font-semibold" : "border-line text-slate hover:bg-snow"}`}
       style={active ? { color: color ?? "#24262b", backgroundColor: tint ?? "#eceef1", borderColor: color ?? "#24262b" } : undefined}
     >
       {label}

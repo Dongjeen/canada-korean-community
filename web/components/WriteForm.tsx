@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { createPost, type FormState } from "@/app/post/actions";
 import { BOARDS } from "@/lib/constants";
 
-const field = "w-full rounded-lg border border-frost px-3.5 text-[16px] placeholder:text-mist focus:border-slate focus:outline-none";
+const field = "w-full rounded-lg border border-line px-3.5 text-[16px] placeholder:text-mist focus:border-slate focus:outline-none";
 
 export function WriteForm({ provSlug, defaultBoard }: { provSlug: string; defaultBoard: string }) {
   const [state, action, pending] = useActionState(createPost, { error: null } as FormState);

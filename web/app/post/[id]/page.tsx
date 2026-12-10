@@ -134,7 +134,7 @@ async function PostView({ params }: { params: Params }) {
 function LikePlaceholder({ count }: { count: number }) {
   return (
     <div className="mt-8">
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-frost px-4 py-2 text-[14px] text-mist">
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-4 py-2 text-[14px] text-mist">
         <span aria-hidden="true">♡</span>
         좋아요 {count}
       </span>
@@ -163,7 +163,7 @@ async function PostActions({ post, provSlug, likeCount }: { post: PostDetail; pr
             type="submit"
             aria-pressed={liked}
             className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 ${
-              liked ? "border-maple bg-maple-soft text-maple" : "border-frost hover:border-slate"
+              liked ? "border-maple bg-maple-soft text-maple" : "border-line hover:border-slate"
             }`}
           >
             <span aria-hidden="true">{liked ? "♥" : "♡"}</span>
@@ -171,7 +171,7 @@ async function PostActions({ post, provSlug, likeCount }: { post: PostDetail; pr
           </button>
         </form>
       ) : (
-        <Link href={loginHref(`/post/${post.id}`)} className="inline-flex items-center gap-1.5 rounded-full border border-frost px-4 py-2 hover:border-slate">
+        <Link href={loginHref(`/post/${post.id}`)} className="inline-flex items-center gap-1.5 rounded-full border border-line px-4 py-2 hover:border-slate">
           <span aria-hidden="true">♡</span>
           좋아요 {likeCount}
         </Link>
@@ -256,7 +256,7 @@ async function Comments({ postId }: { postId: number }) {
       {userId ? (
         <CommentForm postId={postId} />
       ) : (
-        <Link href={loginHref(`/post/${postId}`)} className="mt-4 block rounded-lg border border-frost py-3 text-center text-[14px] text-fog hover:border-slate hover:text-slate">
+        <Link href={loginHref(`/post/${postId}`)} className="mt-4 block rounded-lg border border-line py-3 text-center text-[14px] text-fog hover:border-slate hover:text-slate">
           로그인하고 댓글 남기기
         </Link>
       )}

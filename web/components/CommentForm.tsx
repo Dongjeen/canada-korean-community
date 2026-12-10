@@ -16,7 +16,7 @@ export function CommentForm({ postId }: { postId: number }) {
           placeholder="댓글을 입력하세요"
           required
           maxLength={300}
-          className="h-11 min-w-0 flex-1 rounded-lg border border-frost px-3.5 text-[15px] placeholder:text-mist focus:border-slate focus:outline-none"
+          className="h-11 min-w-0 flex-1 rounded-lg border border-line px-3.5 text-[15px] placeholder:text-mist focus:border-slate focus:outline-none"
         />
         <button
           type="submit"
