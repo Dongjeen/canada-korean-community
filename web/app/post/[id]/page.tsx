@@ -37,8 +37,8 @@ export async function generateStaticParams() {
 
 export default async function PostPage({ params }: { params: Params }) {
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-12 pt-4 sm:px-6">
-      <div className="max-w-3xl">
+    <main className="mx-auto max-w-6xl px-4 pb-12 pt-3 sm:px-6 sm:pt-5">
+      <div className="max-w-3xl -mx-4 bg-paper px-4 py-4 sm:mx-0 sm:rounded-xl sm:px-6 sm:py-5">
         <PostView params={params} />
       </div>
     </main>
@@ -77,7 +77,7 @@ async function PostView({ params }: { params: Params }) {
       <div data-author={post.author_id}>
         <article className="mt-3">
           <header className="border-b border-frost pb-5">
-            <BoardTag board={post.board} color={prov?.acc} tint={prov?.bg} />
+            <BoardTag board={post.board} />
             <h1 className="mt-2 text-[24px] font-semibold leading-snug">{post.title}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-mist">
               <span className="font-medium text-slate">{post.author?.nickname ?? "알 수 없음"}</span>

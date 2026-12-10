@@ -1,7 +1,9 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 
-// 글이 바뀌는 서버 액션에서 updateTag(POSTS_TAG)를 부르면 아래 캐시가 모두 새로 만들어짐
+// 글이 바뀌는 서버 액션에서 updateTag(POSTS_TAG)를 부르면 아래 캐시가 모두 새로 만들어짐.
+// "use cache: remote": 그냥 "use cache"는 서버 한 대의 메모리에만 저장돼서, Vercel처럼 서버가 자주 바뀌면
+// 캐시가 비어 매번 캐나다 DB까지 다녀옴. remote는 모든 서버가 같이 쓰는 저장소(Vercel Runtime Cache)에 둠.
 export const POSTS_TAG = "posts";
 
 export type PostRow = {
@@ -22,7 +24,7 @@ export type PostDetail = Omit<PostRow, "comments"> & { prov: string };
 
 // 지역별 글 목록 + 게시판별 개수 (모든 방문자에게 같은 결과 → 캐시)
 export async function getBoardData(provCode: string, board: string) {
-  "use cache";
+  "use cache: remote";
   cacheLife("minutes");
   cacheTag(POSTS_TAG);
 
@@ -57,7 +59,7 @@ export async function getBoardData(provCode: string, board: string) {
 
 // 글 하나 (본문, 작성자, 좋아요 수)
 export async function getPost(postId: number) {
-  "use cache";
+  "use cache: remote";
   cacheLife("minutes");
   cacheTag(POSTS_TAG);
 
@@ -72,7 +74,7 @@ export async function getPost(postId: number) {
 
 // 미리 만들어 둘 최근 글 번호
 export async function getRecentPostIds(limit: number) {
-  "use cache";
+  "use cache: remote";
   cacheLife("minutes");
   cacheTag(POSTS_TAG);
 
@@ -88,7 +90,7 @@ export type LatestPost = PostRow & { prov: string };
 
 // 홈 화면: 캐나다 전체 최신 글
 export async function getLatestPosts(limit: number) {
-  "use cache";
+  "use cache: remote";
   cacheLife("minutes");
   cacheTag(POSTS_TAG);
 

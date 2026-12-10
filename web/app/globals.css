@@ -1,9 +1,9 @@
-@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 @import "tailwindcss";
 
-/* 디자인 토큰: 흰 바탕 + 얇은 선 + 단풍잎 하나 */
+/* 디자인 토큰: 옅은 회색 바탕 위에 흰 상자, 게시판마다 고유 색, 빨강은 단풍잎·글쓰기만 */
 @theme {
-  --color-snow: #f6f7f8;   /* 표 머리, 가격 상자 같은 옅은 바탕 */
+  --color-canvas: #f2f3f5; /* 페이지 바탕 (흰 상자들이 그 위에 놓임) */
+  --color-snow: #f6f7f8;   /* 표 머리, 가격 상자, 눌렀을 때 같은 옅은 바탕 */
   --color-paper: #ffffff;  /* 기본 바탕 */
   --color-slate: #24262b;  /* 본문 글자 */
   --color-fog: #6f737b;    /* 보조 글자 */
@@ -21,7 +21,7 @@
 }
 
 body {
-  background: var(--color-paper);
+  background: var(--color-canvas);
   color: var(--color-slate);
   font-family: var(--font-sans);
   font-size: 16px;

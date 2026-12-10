@@ -56,7 +56,7 @@ export function parseNewsRss(xml: string): NewsItem[] {
 
 // 1시간마다 새로 받아옴. 실패하면 빈 목록(사이트는 계속 동작)
 export async function getNews(key: keyof typeof NEWS_QUERIES | string, limit = 10): Promise<NewsItem[]> {
-  "use cache";
+  "use cache: remote";
   cacheLife("hours");
   cacheTag("news");
 
