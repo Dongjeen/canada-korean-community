@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { BOARDS, PROVINCES, provinceByCode } from "@/lib/constants";
+import { BOARDS, PROVINCES } from "@/lib/constants";
 import { getLatestByBoard, getLatestPosts, getPopularPosts, getRecentComments } from "@/lib/queries";
 import { getNews } from "@/lib/news";
 import { PostList } from "@/components/PostList";
@@ -9,6 +9,7 @@ import { BlockedStyle } from "@/components/BlockedStyle";
 import { Panel, PanelHead } from "@/components/Panel";
 import { BoardBox } from "@/components/BoardBox";
 import { MyRegion } from "@/components/MyRegion";
+import { ProvCode } from "@/components/ProvCode";
 import { RecentComments } from "@/components/RecentComments";
 
 // 홈 (포털형): 지역 바로가기 → [최신 글 | 인기 글·뉴스] → 게시판별 최신 글 상자들
@@ -78,17 +79,12 @@ export default async function Home() {
               <PanelHead id="popular-title" title="인기 글" />
               <ol className="px-4 py-1">
                 {popular.map((p, i) => {
-                  const prov = provinceByCode(p.prov);
                   return (
                     <li key={p.id} data-author={p.author_id}>
                       <Link href={`/post/${p.id}`} className="flex items-baseline gap-2.5 py-1.5 hover:text-fog">
                         <span className={`w-4 shrink-0 text-center text-[13px] font-semibold ${i < 3 ? "text-slate" : "text-mist"}`}>{i + 1}</span>
                         <span className="truncate text-[14.5px]">{p.title}</span>
-                        {prov && (
-                          <span className="ml-auto shrink-0 text-[12px]" style={{ color: prov.acc }}>
-                            {prov.short}
-                          </span>
-                        )}
+                        <ProvCode code={p.prov} className="ml-auto text-right" />
                       </Link>
                     </li>
                   );

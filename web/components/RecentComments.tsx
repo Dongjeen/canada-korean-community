@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { provinceByCode } from "@/lib/constants";
+import { ProvCode } from "@/components/ProvCode";
 import type { RecentComment } from "@/lib/queries";
 import { Panel } from "@/components/Panel";
 
@@ -20,17 +20,12 @@ export function RecentComments({ comments }: { comments: RecentComment[] }) {
       ) : (
         <ul className="px-4 py-1">
           {comments.map((c) => {
-            const prov = c.post ? provinceByCode(c.post.prov) : undefined;
             return (
               <li key={c.id} data-author={c.author_id}>
                 <Link href={c.post ? `/post/${c.post.id}` : "#"} className="block py-1.5 hover:text-fog">
                   <span className="block truncate text-[14.5px]">{c.body}</span>
                   <span className="flex min-w-0 gap-2 text-[12.5px] text-mist">
-                    {prov && (
-                      <span className="shrink-0 font-medium" style={{ color: prov.acc }}>
-                        {prov.short}
-                      </span>
-                    )}
+                    {c.post && <ProvCode code={c.post.prov} className="text-[12px]" />}
                     <span className="truncate">{c.post?.title}</span>
                   </span>
                 </Link>
