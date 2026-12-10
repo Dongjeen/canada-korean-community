@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import "./globals.css";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { SiteHeader } from "@/components/SiteHeader";
 import { NavHistory } from "@/components/NavHistory";
 
@@ -8,7 +9,10 @@ const FONT_CSS =
   "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: "단풍마당 - 캐나다 한인 커뮤니티", template: "%s | 단풍마당" },
+  openGraph: { siteName: SITE_NAME, locale: "ko_KR", type: "website" },
+  alternates: { canonical: "/" },
   description: "단풍마당: 캐나다 주별 한인 구인구직, 렌트, 팔고사기, 생활정보",
 };
 
