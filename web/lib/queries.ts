@@ -83,3 +83,22 @@ export async function getRecentPostIds(limit: number) {
     .limit(limit);
   return (data ?? []).map((row) => row.id as number);
 }
+
+export type LatestPost = PostRow & { prov: string };
+
+// 홈 화면: 캐나다 전체 최신 글
+export async function getLatestPosts(limit: number) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(POSTS_TAG);
+
+  const { data } = await createPublicClient()
+    .from("posts")
+    .select(
+      "id, prov, board, title, body, price, views, created_at, author_id, author:profiles!posts_author_id_fkey(nickname), likes(count), comments(count)"
+    )
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  return (data ?? []) as unknown as LatestPost[];
+}

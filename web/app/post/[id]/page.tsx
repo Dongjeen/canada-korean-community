@@ -31,9 +31,11 @@ export async function generateStaticParams() {
 
 export default async function PostPage({ params }: { params: Params }) {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 lg:py-10">
-      <PostView params={params} />
-    </div>
+    <main className="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-6">
+      <div className="max-w-3xl">
+        <PostView params={params} />
+      </div>
+    </main>
   );
 }
 
@@ -59,26 +61,33 @@ async function PostView({ params }: { params: Params }) {
       <BackButton fallback={`/${provSlug}`} label={`${prov?.name ?? ""} ${boardName(post.board)}`} />
 
       {/* 내가 차단한 사람의 글이면 본문 대신 이 안내가 보임 (BlockedStyle이 CSS로 전환) */}
-      <div data-blocked-notice={post.author_id} className="mt-4 hidden rounded-2xl border border-frost bg-paper px-6 py-12 text-center">
-        <p className="font-bold">차단한 사용자의 글이에요</p>
-        <Link href="/me" className="mt-2 inline-block text-sm text-fog underline underline-offset-4">
-          내 정보에서 차단 해제하기
+      <div data-blocked-notice={post.author_id} className="mt-6 hidden border-y border-frost py-16 text-center">
+        <p className="text-[15px]">차단한 사용자의 글이에요.</p>
+        <Link href="/me" className="mt-2 inline-block text-[14px] text-fog underline underline-offset-4">
+          차단 해제하기
         </Link>
       </div>
 
       <div data-author={post.author_id}>
-        <article className="mt-4 rounded-2xl border border-frost bg-paper px-5 py-7 sm:px-10 sm:py-10">
-          <p className="text-sm font-bold text-spruce">{boardName(post.board)}</p>
-          <h1 className="mt-1 text-2xl font-extrabold leading-snug tracking-tight sm:text-3xl">{post.title}</h1>
-          {post.price && <p className="mt-3 text-xl font-extrabold">{post.price}</p>}
+        <article className="mt-4">
+          <header className="border-b border-frost pb-5">
+            <p className="text-[14px] text-fog">{boardName(post.board)}</p>
+            <h1 className="mt-1 text-[24px] font-semibold leading-snug">{post.title}</h1>
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-mist">
+              <span className="font-medium text-slate">{post.author?.nickname ?? "알 수 없음"}</span>
+              <TimeAgo iso={post.created_at} />
+              <ViewCount postId={post.id} initial={post.views} />
+            </div>
+          </header>
 
-          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-frost pb-5 text-sm text-fog">
-            <span className="font-bold text-slate">{post.author?.nickname ?? "알 수 없음"}</span>
-            <TimeAgo iso={post.created_at} />
-            <ViewCount postId={post.id} initial={post.views} />
-          </div>
+          {post.price && (
+            <p className="mt-6 flex items-baseline gap-3 rounded-lg bg-snow px-4 py-3">
+              <span className="text-[14px] text-fog">가격</span>
+              <span className="text-[18px] font-semibold">{post.price}</span>
+            </p>
+          )}
 
-          <div className="mt-6 max-w-[65ch] whitespace-pre-wrap text-[17px] leading-8">{post.body}</div>
+          <div className="mt-6 whitespace-pre-wrap text-[17px] leading-[1.85]">{post.body}</div>
 
           {/* 좋아요·삭제·신고 버튼은 사람마다 달라서 따로 불러옴 */}
           <Suspense fallback={<LikePlaceholder count={likeCount} />}>
@@ -86,8 +95,8 @@ async function PostView({ params }: { params: Params }) {
           </Suspense>
         </article>
 
-        <section className="mt-4 rounded-2xl border border-frost bg-paper px-5 py-6 sm:px-10" aria-labelledby="comments-title">
-          <Suspense fallback={<p className="py-4 text-sm text-fog">댓글을 불러오는 중</p>}>
+        <section className="mt-10 border-t border-slate pt-5" aria-labelledby="comments-title">
+          <Suspense fallback={<p className="py-4 text-[14px] text-mist">댓글을 불러오는 중</p>}>
             <Comments postId={post.id} />
           </Suspense>
         </section>
@@ -99,7 +108,7 @@ async function PostView({ params }: { params: Params }) {
 function LikePlaceholder({ count }: { count: number }) {
   return (
     <div className="mt-10">
-      <span className="inline-flex items-center gap-2 rounded-full border border-frost px-4 py-2 text-sm font-bold text-fog">
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-frost px-4 py-2 text-[14px] text-mist">
         <span aria-hidden="true">♡</span>
         좋아요 {count}
       </span>
@@ -121,14 +130,14 @@ async function PostActions({ post, provSlug, likeCount }: { post: PostDetail; pr
   const canModerate = !!userId && !isMine;
 
   return (
-    <div className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2">
+    <div className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px]">
       {userId ? (
         <form action={toggleLike.bind(null, post.id)}>
           <button
             type="submit"
             aria-pressed={liked}
-            className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold ${
-              liked ? "border-maple bg-maple-soft text-maple" : "border-frost text-slate hover:border-slate"
+            className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 ${
+              liked ? "border-maple bg-maple-soft text-maple" : "border-frost hover:border-slate"
             }`}
           >
             <span aria-hidden="true">{liked ? "♥" : "♡"}</span>
@@ -136,7 +145,7 @@ async function PostActions({ post, provSlug, likeCount }: { post: PostDetail; pr
           </button>
         </form>
       ) : (
-        <Link href="/login" className="inline-flex items-center gap-2 rounded-full border border-frost px-4 py-2 text-sm font-bold hover:border-slate">
+        <Link href="/login" className="inline-flex items-center gap-1.5 rounded-full border border-frost px-4 py-2 hover:border-slate">
           <span aria-hidden="true">♡</span>
           좋아요 {likeCount}
         </Link>
@@ -144,7 +153,7 @@ async function PostActions({ post, provSlug, likeCount }: { post: PostDetail; pr
       <span className="flex-1" />
       {isMine && (
         <form action={deletePost.bind(null, post.id, provSlug)}>
-          <ConfirmButton message="이 글을 삭제할까요?" className="text-sm font-semibold text-fog hover:text-maple">
+          <ConfirmButton message="이 글을 삭제할까요?" className="text-fog hover:text-maple">
             삭제
           </ConfirmButton>
         </form>
@@ -155,7 +164,7 @@ async function PostActions({ post, provSlug, likeCount }: { post: PostDetail; pr
           <form action={blockUser.bind(null, post.author_id, `/${provSlug}`)}>
             <ConfirmButton
               message={`${post.author?.nickname ?? "이 사용자"}님을 차단할까요? 이 사람의 글과 댓글이 더 이상 보이지 않아요.`}
-              className="text-xs font-semibold text-fog hover:text-slate"
+              className="text-fog hover:text-slate"
             >
               작성자 차단
             </ConfirmButton>
@@ -181,22 +190,22 @@ async function Comments({ postId }: { postId: number }) {
 
   return (
     <>
-      <h2 id="comments-title" className="font-extrabold">
+      <h2 id="comments-title" className="text-[16px] font-semibold">
         댓글 <span className="text-maple">{comments.length}</span>
       </h2>
       <ul className="mt-2 divide-y divide-frost">
-        {comments.length === 0 && <li className="py-4 text-sm text-fog">아직 댓글이 없어요. 첫 댓글을 남겨 보세요.</li>}
+        {comments.length === 0 && <li className="py-5 text-[14px] text-mist">아직 댓글이 없어요.</li>}
         {comments.map((c) => {
           const isMyComment = userId === c.author_id;
           return (
             <li key={c.id} className="py-4">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-fog">
-                <span className="text-sm font-bold text-slate">{c.author?.nickname ?? "알 수 없음"}</span>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-mist">
+                <span className="text-[14px] font-medium text-slate">{c.author?.nickname ?? "알 수 없음"}</span>
                 <TimeAgo iso={c.created_at} />
                 <span className="flex-1" />
                 {isMyComment && (
                   <form action={deleteComment.bind(null, c.id, postId)}>
-                    <ConfirmButton message="댓글을 삭제할까요?" className="text-xs font-semibold text-fog hover:text-maple">
+                    <ConfirmButton message="댓글을 삭제할까요?" className="text-mist hover:text-maple">
                       삭제
                     </ConfirmButton>
                   </form>
@@ -205,14 +214,14 @@ async function Comments({ postId }: { postId: number }) {
                   <>
                     <ReportButton targetType="comment" targetId={c.id} postId={postId} />
                     <form action={blockUser.bind(null, c.author_id, `/post/${postId}`)}>
-                      <ConfirmButton message={`${c.author?.nickname ?? "이 사용자"}님을 차단할까요?`} className="text-xs font-semibold text-fog hover:text-slate">
+                      <ConfirmButton message={`${c.author?.nickname ?? "이 사용자"}님을 차단할까요?`} className="text-mist hover:text-slate">
                         차단
                       </ConfirmButton>
                     </form>
                   </>
                 )}
               </div>
-              <p className="mt-1.5 whitespace-pre-wrap text-[15px] leading-7">{c.body}</p>
+              <p className="mt-1 whitespace-pre-wrap text-[15px] leading-7">{c.body}</p>
             </li>
           );
         })}
@@ -221,7 +230,7 @@ async function Comments({ postId }: { postId: number }) {
       {userId ? (
         <CommentForm postId={postId} />
       ) : (
-        <Link href="/login" className="mt-5 block rounded-xl border border-frost py-3 text-center text-sm font-semibold text-fog hover:border-slate hover:text-slate">
+        <Link href="/login" className="mt-4 block rounded-lg border border-frost py-3 text-center text-[14px] text-fog hover:border-slate hover:text-slate">
           로그인하고 댓글 남기기
         </Link>
       )}

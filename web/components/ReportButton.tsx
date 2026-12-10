@@ -21,25 +21,25 @@ export function ReportButton({
   );
 
   if (state.done) {
-    return <span className="text-xs font-semibold text-spruce">신고 접수됨</span>;
+    return <span className="text-spruce">신고 접수됨</span>;
   }
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="text-xs font-semibold text-fog hover:text-slate">
+      <button type="button" onClick={() => setOpen(true)} className="text-fog hover:text-slate">
         신고
       </button>
     );
   }
 
   return (
-    <form action={action} className="mt-2 w-full basis-full space-y-2 rounded-xl border border-frost bg-snow p-3">
+    <form action={action} className="mt-2 w-full basis-full space-y-2 rounded-lg border border-frost bg-snow p-3 text-[14px]">
       <select
         name="category"
         required
         defaultValue=""
         aria-label="신고 사유"
-        className="w-full rounded-lg border border-frost bg-paper px-3 py-2 text-sm"
+        className="w-full rounded-lg border border-frost bg-paper px-3 py-2 text-[14px]"
       >
         <option value="" disabled>신고 사유 선택</option>
         {CATEGORIES.map((c) => (
@@ -51,14 +51,14 @@ export function ReportButton({
         maxLength={200}
         placeholder="자세한 내용 (선택)"
         aria-label="자세한 내용"
-        className="w-full rounded-lg border border-frost bg-paper px-3 py-2 text-sm"
+        className="w-full rounded-lg border border-frost bg-paper px-3 py-2 text-[14px]"
       />
-      {state.error && <p className="text-xs text-maple">{state.error}</p>}
+      {state.error && <p className="text-[13px] text-maple">{state.error}</p>}
       <div className="flex gap-2">
-        <button type="button" onClick={() => setOpen(false)} className="flex-1 rounded-lg border border-frost bg-paper py-2 text-sm">
+        <button type="button" onClick={() => setOpen(false)} className="flex-1 rounded-lg border border-frost bg-paper py-2 text-[14px]">
           취소
         </button>
-        <button type="submit" disabled={pending} className="flex-1 rounded-lg bg-slate py-2 text-sm font-bold text-white disabled:opacity-50">
+        <button type="submit" disabled={pending} className="flex-1 rounded-lg bg-slate py-2 text-[14px] font-medium text-white disabled:opacity-50">
           {pending ? "보내는 중" : "신고하기"}
         </button>
       </div>

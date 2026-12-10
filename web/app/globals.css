@@ -1,17 +1,18 @@
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 @import "tailwindcss";
 
-/* 디자인 토큰: 눈 덮인 로키 + 단풍잎 하나 */
+/* 디자인 토큰: 흰 바탕 + 얇은 선 + 단풍잎 하나 */
 @theme {
-  --color-snow: #f4f6f8;
-  --color-paper: #ffffff;
-  --color-slate: #1b2532;
-  --color-fog: #66717f;
-  --color-frost: #dce2e8;
-  --color-maple: #d52b1e;
-  --color-maple-dark: #b32217;
-  --color-maple-soft: #fcedeb;
-  --color-spruce: #2c5a4c;
+  --color-snow: #f6f7f8;   /* 표 머리, 가격 상자 같은 옅은 바탕 */
+  --color-paper: #ffffff;  /* 기본 바탕 */
+  --color-slate: #24262b;  /* 본문 글자 */
+  --color-fog: #6f737b;    /* 보조 글자 */
+  --color-mist: #9a9ea6;   /* 날짜·조회수 같은 가장 옅은 글자 */
+  --color-frost: #ebecef;  /* 구분선 */
+  --color-maple: #d52b1e;  /* 단풍잎, 글쓰기 버튼, 댓글 수 */
+  --color-maple-dark: #b52217;
+  --color-maple-soft: #fdf0ef;
+  --color-spruce: #2f6b57;
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
 }
 
@@ -20,17 +21,19 @@
 }
 
 body {
-  background: var(--color-snow);
+  background: var(--color-paper);
   color: var(--color-slate);
   font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   word-break: keep-all;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-maple);
+  outline: 2px solid var(--color-slate);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: 4px;
 }
 
 .no-scrollbar {

@@ -13,12 +13,12 @@ export function BackButton({ fallback, label }: { fallback: string; label: strin
         if (window.history.length > 1) router.back();
         else router.push(fallback);
       }}
-      className="inline-flex items-center gap-1 text-sm font-semibold text-fog hover:text-slate"
+      className="inline-flex items-center gap-1 text-[14px] text-fog hover:text-slate"
     >
       <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden="true">
-        <path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      {label}
+      {label} 목록
     </button>
   );
 }
