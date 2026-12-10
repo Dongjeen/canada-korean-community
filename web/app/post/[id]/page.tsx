@@ -11,6 +11,7 @@ import { ConfirmButton } from "@/components/ConfirmButton";
 import { BackButton } from "@/components/BackButton";
 import { ReportButton } from "@/components/ReportButton";
 import { BlockedStyle } from "@/components/BlockedStyle";
+import { BoardTag } from "@/components/BoardTag";
 import { blockUser, deleteComment, deletePost, toggleLike } from "@/app/post/actions";
 
 type Params = Promise<{ id: string }>;
@@ -71,8 +72,8 @@ async function PostView({ params }: { params: Params }) {
       <div data-author={post.author_id}>
         <article className="mt-4">
           <header className="border-b border-frost pb-5">
-            <p className="text-[14px] text-fog">{boardName(post.board)}</p>
-            <h1 className="mt-1 text-[24px] font-semibold leading-snug">{post.title}</h1>
+            <BoardTag board={post.board} />
+            <h1 className="mt-2 text-[24px] font-semibold leading-snug">{post.title}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-mist">
               <span className="font-medium text-slate">{post.author?.nickname ?? "알 수 없음"}</span>
               <TimeAgo iso={post.created_at} />

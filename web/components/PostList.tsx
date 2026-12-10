@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { PROVINCES, boardName } from "@/lib/constants";
+import { provinceByCode } from "@/lib/constants";
+import { BoardTag } from "@/components/BoardTag";
 import type { PostRow } from "@/lib/queries";
 import { TimeAgo } from "@/components/TimeAgo";
 
@@ -28,7 +29,7 @@ export function PostList({ posts, showBoard, showProv = false }: { posts: Item[]
 
 function PostItem({ post: p, showBoard, showProv }: { post: Item; showBoard: boolean; showProv: boolean }) {
   const commentCount = p.comments[0]?.count ?? 0;
-  const provName = showProv ? PROVINCES.find((x) => x.code === p.prov)?.short : null;
+  const prov = showProv && p.prov ? provinceByCode(p.prov) : undefined;
   const nickname = p.author?.nickname ?? "알 수 없음";
 
   return (
@@ -38,11 +39,15 @@ function PostItem({ post: p, showBoard, showProv }: { post: Item; showBoard: boo
         className="block px-3 py-3 hover:bg-snow lg:grid lg:grid-cols-[1fr_120px_84px_64px] lg:items-center lg:py-3"
       >
         {/* 제목 줄 */}
-        <span className="flex min-w-0 items-baseline gap-1.5">
-          {provName && <span className="shrink-0 text-[14px] text-spruce">{provName}</span>}
-          {showBoard && <span className="shrink-0 text-[14px] text-fog">[{boardName(p.board)}]</span>}
+        <span className="flex min-w-0 items-center gap-1.5">
+          {prov && (
+            <span className="shrink-0 text-[13px] font-medium" style={{ color: prov.acc }}>
+              {prov.short}
+            </span>
+          )}
+          {showBoard && <BoardTag board={p.board} />}
           <span className="truncate text-[15px]">{p.title}</span>
-          {commentCount > 0 && <span className="shrink-0 text-[13px] font-semibold text-maple">[{commentCount}]</span>}
+          {commentCount > 0 && <span className="shrink-0 text-[13px] font-semibold text-maple">{commentCount}</span>}
           {p.price && <span className="ml-auto shrink-0 pl-3 text-[14px] font-semibold lg:pr-4">{p.price}</span>}
         </span>
 

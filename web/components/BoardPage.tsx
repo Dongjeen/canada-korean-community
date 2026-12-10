@@ -29,16 +29,18 @@ export async function BoardPage({ params }: { params: Params }) {
         <BlockedStyle />
       </Suspense>
 
-      {/* 지역 이름 + 글쓰기 */}
-      <div className="flex items-end justify-between gap-4">
+      {/* 지역 이름 + 글쓰기: 지역 색 띠 */}
+      <div className="flex items-center justify-between gap-4 rounded-lg px-5 py-4" style={{ backgroundColor: prov.bg }}>
         <div>
           <div className="flex items-baseline gap-3">
-            <h1 className="text-[22px] font-semibold">{prov.name}</h1>
-            <Link href="/" className="text-[14px] text-fog underline-offset-4 hover:text-slate hover:underline">
+            <h1 className="text-[22px] font-semibold" style={{ color: prov.acc }}>
+              {prov.name}
+            </h1>
+            <Link href="/" className="text-[14px] text-slate/60 underline-offset-4 hover:text-slate hover:underline">
               지역 변경
             </Link>
           </div>
-          <p className="text-[14px] text-mist">{prov.cities}</p>
+          <p className="text-[14px] text-slate/60">{prov.cities}</p>
         </div>
         <Link
           href={writeHref}
@@ -51,9 +53,9 @@ export async function BoardPage({ params }: { params: Params }) {
       {/* 게시판 탭 */}
       <nav aria-label="게시판" className="no-scrollbar -mx-4 mt-5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
         <ul className="flex min-w-max gap-1 border-b border-frost">
-          <BoardTab href={`/${prov.slug}`} active={board === "all"} label="전체" count={total} />
+          <BoardTab href={`/${prov.slug}`} active={board === "all"} label="전체" count={total} color="#24262b" />
           {BOARDS.map((b) => (
-            <BoardTab key={b.id} href={`/${prov.slug}/${b.id}`} active={board === b.id} label={b.name} count={counts[b.id] ?? 0} />
+            <BoardTab key={b.id} href={`/${prov.slug}/${b.id}`} active={board === b.id} label={b.name} count={counts[b.id] ?? 0} color={b.color} />
           ))}
         </ul>
       </nav>
@@ -74,18 +76,19 @@ export async function BoardPage({ params }: { params: Params }) {
   );
 }
 
-function BoardTab({ href, active, label, count }: { href: string; active: boolean; label: string; count: number }) {
+function BoardTab({ href, active, label, count, color }: { href: string; active: boolean; label: string; count: number; color: string }) {
   return (
     <li>
       <Link
         href={href}
         aria-current={active ? "page" : undefined}
         className={`-mb-px flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-[15px] ${
-          active ? "border-slate font-semibold text-slate" : "border-transparent text-fog hover:text-slate"
+          active ? "font-semibold" : "border-transparent text-fog hover:text-slate"
         }`}
+        style={active ? { borderColor: color, color } : undefined}
       >
         {label}
-        <span className={`text-[12px] ${active ? "text-fog" : "text-mist"}`}>{count}</span>
+        <span className={`text-[12px] ${active ? "opacity-70" : "text-mist"}`}>{count}</span>
       </Link>
     </li>
   );
