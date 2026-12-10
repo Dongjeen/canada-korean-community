@@ -11,9 +11,12 @@ export function MessageLive({ conversationId, count }: { conversationId: number;
   const router = useRouter();
 
   useEffect(() => {
-    void createClient().rpc("mark_conversation_read", { p_conversation_id: conversationId });
-    window.dispatchEvent(new Event("messages:read")); // 헤더 숫자 다시 세기
     window.scrollTo({ top: document.body.scrollHeight });
+    // 읽음 기록이 DB에 저장된 "다음에" 헤더 숫자를 다시 세야 함.
+    // (예전에는 저장을 기다리지 않고 바로 세서, 답장을 보내야만 숫자가 사라졌음)
+    void createClient()
+      .rpc("mark_conversation_read", { p_conversation_id: conversationId })
+      .then(() => window.dispatchEvent(new Event("messages:read")));
   }, [conversationId, count]);
 
   useEffect(() => {
@@ -64,4 +67,13 @@ export function MessageForm({ conversationId }: { conversationId: number }) {
       )}
     </form>
   );
+}
+
+// 쪽지함: 뒤로 가기로 돌아오면 브라우저가 예전 목록(읽기 전 "N")을 다시 보여 주므로, 열릴 때마다 새로 받음
+export function InboxRefresh() {
+  const router = useRouter();
+  useEffect(() => {
+    router.refresh();
+  }, [router]);
+  return null;
 }
