@@ -128,11 +128,11 @@
 - 문구는 있는 그대로 씁니다 ("로그인", "회원가입", "글 올리기"). 광고 문구, 이모지, 화살표(→)를 붙이지 않습니다.
 - "더보기" 주소: 최신 글 `/all`, 인기 글 `/all?sort=views&period=week`, 게시판 상자 `/all/{게시판}`, 최근 댓글 `/comments`, 뉴스 `/news`.
   `/all`은 캐나다 전체 목록(`lib/constants.ts`의 `CANADA`, `findArea`). `/all/write`는 글쓰기에서 지역을 고릅니다.
-- 쪽지: 글 상세 "쪽지 보내기" → `/messages/[id]`, 쪽지함 `/messages`. 쓰기는 DB 함수로만(`start_conversation`, `send_message`,
+- 쪽지: 글 상세 "쪽지 보내기" 또는 글쓴이 닉네임 메뉴(`components/AuthorMenu.tsx`) → `/messages/[id]`, 쪽지함 `/messages`. 쓰기는 DB 함수로만(`start_conversation`, `send_message`,
   `mark_conversation_read`, `leave_conversation`, `unread_conversation_count`). 에러는 코드(`MS001`~`MS005`) → `lib/messages.ts`.
   대화방은 `components/MessageLive.tsx`가 5초마다 새로 읽고, 헤더 숫자는 `components/MessagesLink.tsx`가 브라우저에서 셉니다
   (서버에서 세면 모든 페이지가 DB를 한 번 더 기다림). 신고된 쪽지만 관리자가 볼 수 있습니다(RLS).
-- 첫 화면에 큰 제목·설명 문단(히어로)을 두지 않습니다. 홈은 포털형: 지역 바로가기(+ 로그인 시 "내 지역") →
+- 첫 화면에 큰 제목·설명 문단(히어로)을 두지 않습니다. 홈은 포털형 (지역 고르기와 "내 지역"은 헤더 아래 지역 메뉴 한 곳에만. 홈에 지역 상자를 또 두면 겹침):
   [최신 글 | 인기 글·뉴스] → 게시판별 최신 글 상자(`components/BoardBox.tsx`) 7개 + 최근 댓글(`components/RecentComments.tsx`) 1개. 상자마다 "더보기".
 - 빈 회색 칸이 생기지 않게: 두 칸 그리드는 `items-start`를 쓰지 않고(같은 높이로 늘어남), 오른쪽 마지막 상자에 `flex-1`.
   아래 상자는 8개라 2칸·4칸으로 나눠 떨어짐. 상자 수를 바꾸면 칸 수도 같이 맞출 것.
