@@ -12,11 +12,13 @@ type BlockRow = {
 
 export default function MePage() {
   return (
-    <main className="mx-auto max-w-2xl px-4 pb-16 pt-6 sm:px-6 ">
+    <main className="mx-auto max-w-6xl px-4 pb-12 pt-4 sm:px-6">
+      <div className="max-w-2xl">
       <h1 className="mb-5 text-[22px] font-semibold">내 정보</h1>
       <Suspense fallback={<div className="h-48 rounded-lg border border-frost " aria-busy="true" />}>
         <MeContent />
       </Suspense>
+      </div>
     </main>
   );
 }
@@ -25,7 +27,7 @@ async function MeContent() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
-  if (!claims?.sub) redirect("/login");
+  if (!claims?.sub) redirect("/login?next=%2Fme");
 
   const [blocksRes, adminRes] = await Promise.all([
     supabase

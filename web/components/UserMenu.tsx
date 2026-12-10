@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/app/login/actions";
+import { CurrentPathInput, LoginLink } from "@/components/AuthLinks";
 
 export async function UserMenu() {
   const supabase = await createClient();
@@ -9,9 +11,11 @@ export async function UserMenu() {
 
   if (!claims?.sub) {
     return (
-      <Link href="/login" className="rounded-md px-3 py-1.5 text-[15px] font-medium text-fog hover:bg-snow hover:text-slate">
-        로그인
-      </Link>
+      <Suspense fallback={<span className="px-3 py-1.5 text-[15px] text-fog">로그인</span>}>
+        <LoginLink className="rounded-md px-3 py-1.5 text-[15px] font-medium text-fog hover:bg-snow hover:text-slate">
+          로그인
+        </LoginLink>
+      </Suspense>
     );
   }
 
@@ -20,6 +24,9 @@ export async function UserMenu() {
 
   return (
     <form action={logout} className="flex items-center text-[15px]">
+      <Suspense fallback={null}>
+        <CurrentPathInput />
+      </Suspense>
       <Link href="/me" className="rounded-md px-3 py-1.5 font-medium hover:bg-snow">
         {nickname}
       </Link>

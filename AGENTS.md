@@ -31,6 +31,10 @@
 - 로그인 정보나 사람마다 다른 데이터(좋아요 여부, 내 글인지, 차단 목록)를 읽는 부분은
   **`<Suspense>`로 감싼 별도 async 컴포넌트**에 둡니다. 예: `web/app/post/[id]/page.tsx`의 `PostActions`
 - 글·댓글·좋아요를 바꾸는 서버 액션은 `updateTag(POSTS_TAG)`로 캐시를 비웁니다.
+- 뉴스는 `web/lib/news.ts`(Google 뉴스 한국어 RSS)에서 제목·언론사·시간·링크만 가져옵니다. 기사 본문을 긁어 오지 마세요.
+  RSS를 금지한 언론사 사이트를 직접 스크래핑하지 않습니다. 캐시는 `cacheLife("hours")`.
+- 로그인 화면으로 보낼 때는 `loginHref(지금 주소)`(`web/lib/next-path.ts`)를 써서 로그인 후 원래 화면으로 돌아오게 합니다.
+- 브라우저 기록을 쌓지 말아야 하는 이동(로그인 후, 글 올린 후, 삭제 후)은 `redirect(주소, RedirectType.replace)`.
 - 날짜를 "3분 전"처럼 보여 줄 때는 `components/TimeAgo.tsx`를 씁니다. 서버에서 `Date.now()`를 쓰지 마세요.
 - 서버에서 Supabase 클라이언트는 `@/lib/supabase/server`의 `createClient()`만 씁니다.
   이 함수 안에 `await connection()`이 있어서 "Blocking Route"나 `Date.now()` 경고를 막아 줍니다.
@@ -75,6 +79,13 @@
 - 정보를 구분하는 색은 `web/lib/constants.ts`에 있습니다. 게시판은 `BOARDS[].color/tint`
   (`components/BoardTag.tsx`로 표시), 지역은 `PROVINCES[].acc/bg`(홈 타일, 게시판 상단 띠, 목록의 지역 이름).
   새 게시판이나 지역을 추가하면 색도 같이 정합니다.
+- **홈은 여러 색, 지역 안은 그 지역 색 하나.** 홈(전국)에서는 게시판 태그가 게시판마다 다른 색이고,
+  지역 페이지와 글 상세에서는 태그·카테고리 버튼·인기 글 번호를 모두 `prov.acc/bg` 하나로 칠합니다
+  (`PostList`의 `tagColor`, `BoardTag`의 `color/tint`).
+- 카테고리(게시판)는 아이콘 버튼(`components/BoardIcon.tsx`)입니다. 휴대폰 4칸×2줄, PC 한 줄 8칸으로 잘리지 않게 다 보여 줍니다.
+  현재 카테고리는 지역 색으로 채웁니다.
+- 지역 페이지 PC 오른쪽에는 "인기 글"과 "한인 뉴스"를 둡니다. 화면 폭은 `max-w-6xl`, 위 여백은 `pt-4`~`pt-5`.
+- 그리드에서 본문 칸은 `minmax(0,1fr)`로 씁니다. 그냥 `1fr`이면 휴대폰에서 긴 제목이 잘리지 않고 화면 밖으로 밀립니다.
 - 바탕은 흰색이고, 구역은 상자 대신 얇은 선(`border-frost`)으로 나눕니다. 목록 위에는 진한 선(`border-slate`) 하나.
 - 글자 굵기: 본문과 목록 제목은 보통(400), 이름·라벨은 `font-medium`(500), 페이지 제목만 `font-semibold`(600).
   `font-bold`, `font-extrabold`, `tracking-tight`는 쓰지 않습니다.
@@ -82,7 +93,6 @@
 - 둥근 모서리: 입력칸·버튼·작은 상자는 `rounded-lg`/`rounded-md`, 좋아요 버튼만 `rounded-full`.
 - 빨강(`maple`)은 단풍잎 로고, 헤더 위쪽 띠, 글쓰기·글 올리기 버튼, 댓글 수에만 씁니다.
 - 글 목록은 `components/PostList.tsx`를 씁니다. 한 줄에 `게시판 색 태그 + 제목 + 댓글수`, PC는 표(제목·글쓴이·날짜·조회).
-- 게시판 이동은 위쪽 탭 메뉴입니다. 현재 탭은 그 게시판 색의 밑줄 + `font-semibold`.
 - 모바일 우선입니다. 기본 클래스는 휴대폰, `sm:`/`lg:`는 넓은 화면입니다.
 - 메타 정보를 `A · B · C`처럼 가운뎃점으로 잇지 말고 간격(`gap-2.5`, `gap-x-3`)으로 나눕니다.
 - 문구는 있는 그대로 씁니다 ("로그인", "회원가입", "글 올리기"). 광고 문구, 이모지, 화살표(→)를 붙이지 않습니다.
