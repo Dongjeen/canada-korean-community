@@ -52,7 +52,7 @@ export default async function Home() {
                   <span className="sm:hidden">{p.short}</span>
                   <span className="hidden sm:inline">{p.name}</span>
                 </span>
-                <span className="block truncate text-[12.5px] text-slate/60">
+                <span className="block truncate text-[12.5px] text-slate/80">
                   <span className="sm:hidden">{p.main}</span>
                   <span className="hidden sm:inline">{p.cities}</span>
                 </span>

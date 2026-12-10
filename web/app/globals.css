@@ -6,8 +6,8 @@
   --color-snow: #f6f7f8;   /* 표 머리, 가격 상자, 눌렀을 때 같은 옅은 바탕 */
   --color-paper: #ffffff;  /* 기본 바탕 */
   --color-slate: #24262b;  /* 본문 글자 */
-  --color-fog: #6f737b;    /* 보조 글자 */
-  --color-mist: #9a9ea6;   /* 날짜·조회수 같은 가장 옅은 글자 */
+  --color-fog: #4f545c;    /* 보조 글자 (흰 바탕 대비 7.6:1) */
+  --color-mist: #6b7079;   /* 날짜·조회수 같은 가장 옅은 글자 (대비 5:1, 웹 접근성 기준 4.5:1 이상) */
   --color-frost: #ebecef;  /* 구분선 */
   --color-maple: #d52b1e;  /* 단풍잎, 글쓰기 버튼, 댓글 수 */
   --color-maple-dark: #b52217;

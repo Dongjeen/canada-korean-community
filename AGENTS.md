@@ -82,7 +82,7 @@
 
 - 색은 `web/app/globals.css`의 `@theme` 토큰만 씁니다:
   `canvas`(페이지 회색 바탕) `paper`(흰 상자) `snow`(표 머리·가격 상자 같은 옅은 바탕) `slate`(글자) `fog`(보조 글자)
-  `mist`(날짜·조회수처럼 가장 옅은 글자) `frost`(구분선) `maple`(빨강) `spruce`(지역 이름).
+  `mist`(날짜·조회수처럼 가장 옅은 글자, 그래도 흰 바탕 대비 4.5:1 이상) `frost`(구분선. 글자색으로 쓰지 않음) `maple`(빨강) `spruce`(지역 이름).
   `text-red-600`, `bg-gray-50` 같은 Tailwind 기본 색을 새로 쓰지 마세요.
 - 정보를 구분하는 색은 `web/lib/constants.ts`에 있습니다. 게시판은 `BOARDS[].color/tint`
   (`components/BoardTag.tsx`로 표시), 지역은 `PROVINCES[].acc/bg`(홈 타일, 게시판 상단 띠, 목록의 지역 이름).
@@ -107,12 +107,13 @@
   게시판 글이 300개를 넘기 시작하면 서버에서 페이지를 나누는 방식으로 바꿔야 합니다.
 - 목록의 조회수는 `components/LiveViews.tsx`가 화면이 보일 때마다 DB에서 새로 받아 바꿔 끼웁니다
   (뒤로 가기로 돌아오면 브라우저가 옛 화면을 다시 쓰기 때문).
-- 검색은 헤더 오른쪽 버튼(`/search`)과 게시판 목록 위의 "이 게시판에서 검색"(`/search?prov=&board=&q=`).
+- 검색은 헤더 오른쪽 버튼(`/search`)과 게시판 목록 위의 "이 게시판에서 검색"(`/search?prov=&board=&q=`, 휴대폰에서도 보임).
 - 글 목록은 `components/PostList.tsx`를 씁니다. 한 줄에 `게시판 색 태그 + 제목 + 댓글수`, PC는 표(제목·글쓴이·날짜·좋아요·조회).
   정렬할 수 있는 숫자(조회·댓글·좋아요)는 목록에도 보여야 합니다.
 - 목록의 지역 표시는 `components/ProvCode.tsx`(AB·BC·ON… 같은 길이의 약자, 지역 색). 한글 짧은 이름과 영어가 섞이면 어수선해서.
   한글 이름은 홈 지역 타일·지역 페이지 제목에서 씁니다.
 - 가격은 제목 옆에 붙이지 않습니다. 가격 게시판(`PRICE_BOARDS`: 팔고사기·렌트·홈스테이) 목록에서만 PC는 가격 칸, 휴대폰은 둘째 줄 맨 앞.
+  홈의 게시판별 상자도 가격 게시판이면 오른쪽에 가격.
 - 검색엔진: `app/robots.ts`, `app/sitemap.ts`, 페이지마다 `generateMetadata`(제목·설명·canonical). 사이트 주소는 `lib/site.ts`
   (`NEXT_PUBLIC_SITE_URL`). 내 도메인을 연결하면 이 환경 변수만 바꿉니다.
 - 모바일 우선입니다. 기본 클래스는 휴대폰, `sm:`/`lg:`는 넓은 화면입니다.
