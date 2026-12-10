@@ -165,7 +165,7 @@ function CategoryButton({
         </span>
         <span className="whitespace-nowrap">
           {board.name}
-          <span className={`ml-1 text-[12px] font-normal ${active ? "opacity-70" : "text-mist"}`}>{count}</span>
+          <span className={`ml-1 text-[12px] font-normal ${active ? "" : "text-mist"}`}>{count}</span>
         </span>
       </Link>
     </li>

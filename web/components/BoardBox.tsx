@@ -3,6 +3,7 @@ import type { LatestPost } from "@/lib/queries";
 import { BoardIcon } from "@/components/BoardIcon";
 import { NewBadge } from "@/components/NewBadge";
 import { ProvCode } from "@/components/ProvCode";
+import { PRICE_BOARDS } from "@/components/PostList";
 import { Panel } from "@/components/Panel";
 
 // 홈의 게시판별 최신 글 상자 (헤이코리안 같은 포털형). 제목 앞에 지역 이름, 뒤에 댓글 수
@@ -28,6 +29,9 @@ export function BoardBox({ board, posts }: { board: { id: string; name: string; 
                   <span className="truncate">{p.title}</span>
                   {comments > 0 && <span className="shrink-0 text-[12.5px] font-semibold text-maple">{comments}</span>}
                   <NewBadge iso={p.created_at} />
+                  {PRICE_BOARDS.includes(board.id) && p.price && (
+                    <span className="ml-auto shrink-0 pl-2 text-[13px] font-semibold">{p.price}</span>
+                  )}
                 </Link>
               </li>
             );

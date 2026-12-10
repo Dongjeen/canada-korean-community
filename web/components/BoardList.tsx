@@ -97,7 +97,7 @@ export function BoardList({
             </option>
           ))}
         </select>
-        <form action="/search" className="ml-auto hidden sm:block">
+        <form action="/search" role="search" className="w-full sm:ml-auto sm:w-auto">
           {Array.from(new URLSearchParams(searchHref.split("?")[1] ?? "")).map(([k, v]) => (
             <input key={k} type="hidden" name={k} value={v} />
           ))}
@@ -106,7 +106,7 @@ export function BoardList({
             placeholder="이 게시판에서 검색"
             aria-label="이 게시판에서 검색"
             maxLength={40}
-            className="h-8 w-44 rounded-lg border border-frost bg-paper px-2.5 text-[13.5px] outline-none placeholder:text-mist focus:border-slate"
+            className="h-9 w-full rounded-lg border border-frost bg-paper px-2.5 text-[14px] outline-none placeholder:text-mist focus:border-slate sm:h-8 sm:w-44 sm:text-[13.5px]"
           />
         </form>
       </div>
@@ -131,11 +131,11 @@ export function Pager({ page, pages, hrefFor }: { page: number; pages: number; h
   return (
     <nav aria-label="페이지" className="flex items-center justify-center gap-1 border-t border-frost px-4 py-3">
       {start > 1 ? (
-        <Link href={hrefFor(start - 1)} className={`${btn} text-fog hover:bg-snow`}>
+        <Link href={hrefFor(start - 1)} className={`${btn} font-medium text-slate hover:bg-snow`}>
           이전
         </Link>
       ) : (
-        <span className={`${btn} text-frost`}>이전</span>
+        <span aria-disabled="true" className={`${btn} cursor-default text-mist`}>이전</span>
       )}
       {nums.map((n) => (
         <Link
@@ -148,11 +148,11 @@ export function Pager({ page, pages, hrefFor }: { page: number; pages: number; h
         </Link>
       ))}
       {end < pages ? (
-        <Link href={hrefFor(end + 1)} className={`${btn} text-fog hover:bg-snow`}>
+        <Link href={hrefFor(end + 1)} className={`${btn} font-medium text-slate hover:bg-snow`}>
           다음
         </Link>
       ) : (
-        <span className={`${btn} text-frost`}>다음</span>
+        <span aria-disabled="true" className={`${btn} cursor-default text-mist`}>다음</span>
       )}
     </nav>
   );
