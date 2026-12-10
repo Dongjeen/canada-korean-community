@@ -25,8 +25,8 @@ type Target = {
 
 export default function AdminPage() {
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-12 pt-4 sm:px-6">
-      <div className="max-w-3xl">
+    <main className="mx-auto max-w-6xl px-4 pb-12 pt-3 sm:px-6 sm:pt-5">
+      <div className="max-w-3xl -mx-4 bg-paper px-4 py-4 sm:mx-0 sm:rounded-xl sm:px-6 sm:py-5">
       <Link href="/me" className="text-[14px] font-semibold text-fog hover:text-slate">내 정보로</Link>
       <h1 className="mt-1 text-[22px] font-semibold">신고 처리</h1>
       <p className="mb-6 mt-1 text-[14px] text-fog">같은 글·댓글에 들어온 신고는 하나로 묶어서 보여 줘요.</p>

@@ -12,8 +12,8 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 // /ab/write?board=rent → 앨버타에 글쓰기 (렌트 게시판 선택된 상태)
 export default function WritePage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-12 pt-4 sm:px-6">
-      <div className="max-w-3xl">
+    <main className="mx-auto max-w-6xl px-4 pb-12 pt-3 sm:px-6 sm:pt-5">
+      <div className="max-w-3xl -mx-4 bg-paper px-4 py-4 sm:mx-0 sm:rounded-xl sm:px-6 sm:py-5">
       <Suspense fallback={<div className="h-96" aria-busy="true" />}>
         <WriteContent params={params} searchParams={searchParams} />
       </Suspense>

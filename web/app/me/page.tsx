@@ -12,8 +12,8 @@ type BlockRow = {
 
 export default function MePage() {
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-12 pt-4 sm:px-6">
-      <div className="max-w-2xl">
+    <main className="mx-auto max-w-6xl px-4 pb-12 pt-3 sm:px-6 sm:pt-5">
+      <div className="max-w-2xl -mx-4 bg-paper px-4 py-4 sm:mx-0 sm:rounded-xl sm:px-6 sm:py-5">
       <h1 className="mb-5 text-[22px] font-semibold">내 정보</h1>
       <Suspense fallback={<div className="h-48 rounded-lg border border-frost " aria-busy="true" />}>
         <MeContent />

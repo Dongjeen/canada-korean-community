@@ -8,10 +8,12 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default function LoginPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <main className="mx-auto max-w-sm px-4 pb-12 pt-10">
+    <main className="mx-auto max-w-sm px-4 pb-12 pt-6 sm:pt-10">
+      <div className="-mx-4 bg-paper px-5 py-6 sm:mx-0 sm:rounded-xl sm:px-6">
       <Suspense fallback={<div className="h-80" aria-busy="true" />}>
         <LoginGate searchParams={searchParams} />
       </Suspense>
+      </div>
     </main>
   );
 }

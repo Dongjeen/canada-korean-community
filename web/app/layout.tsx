@@ -4,6 +4,9 @@ import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { NavHistory } from "@/components/NavHistory";
 
+const FONT_CSS =
+  "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css";
+
 export const metadata: Metadata = {
   title: "캐나다 한인 커뮤니티",
   description: "캐나다 주별 한인 구인구직, 렌트, 팔고사기, 생활정보",
@@ -12,6 +15,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko">
+      <head>
+        {/* 글꼴(Pretendard): CSS 안의 @import 대신 여기서 바로 받아야 다른 파일과 동시에 내려받음 */}
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
+        <link rel="stylesheet" href={FONT_CSS} />
+      </head>
       <body className="min-h-dvh">
         <Suspense fallback={null}>
           <NavHistory />

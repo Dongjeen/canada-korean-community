@@ -8,11 +8,15 @@ import { BlockedStyle } from "@/components/BlockedStyle";
 import { PostList } from "@/components/PostList";
 import { NewsList } from "@/components/NewsList";
 import { BoardIcon } from "@/components/BoardIcon";
+import { Panel, PanelHead } from "@/components/Panel";
 
 type Params = Promise<{ prov: string; board?: string }>;
 
+// "전체"는 게시판 색이 없으니 글자색(slate)과 옅은 회색으로
+const ALL = { id: "all", name: "전체", desc: "", color: "#24262b", tint: "#eceef1" };
+
 // 지역·게시판 목록은 빌드할 때 미리 만들어 두는(캐시된) 데이터라 Suspense 없이 바로 그림.
-// 지역 안에서는 그 지역 색 하나만 써서 차분하게.
+// 색: 지역 색은 지역 이름과 왼쪽 띠에만, 카테고리와 태그는 게시판마다 고유 색 (한 가지 색으로 도배하지 않음)
 export async function BoardPage({ params }: { params: Params }) {
   const { prov: slug, board: boardParam } = await params;
 
@@ -32,77 +36,71 @@ export async function BoardPage({ params }: { params: Params }) {
   const popular = [...(all ?? current).posts].sort((a, b) => b.views - a.views).slice(0, 5);
 
   const writeHref = `/${prov.slug}/write${board === "all" ? "" : `?board=${board}`}`;
-  const theme = { color: prov.acc, tint: prov.bg };
   const currentBoard = BOARDS.find((b) => b.id === board);
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-12 pt-4 sm:px-6">
+    <main className="mx-auto max-w-6xl space-y-3 px-4 pb-12 pt-3 sm:space-y-4 sm:px-6 sm:pt-5">
       <Suspense fallback={null}>
         <BlockedStyle />
       </Suspense>
 
-      {/* 지역 이름 띠 */}
-      <div className="flex items-center gap-3 rounded-lg px-4 py-3" style={{ backgroundColor: prov.bg }}>
-        <div className="min-w-0 flex-1">
-          <h1 className="text-[21px] font-semibold leading-tight" style={{ color: prov.acc }}>
-            {prov.name}
-          </h1>
-          <p className="truncate text-[13px] text-slate/60">{prov.cities}</p>
+      {/* 지역 이름 + 카테고리를 한 상자에 */}
+      <Panel as="div" className="overflow-hidden">
+        <div className="flex items-center gap-3 border-l-4 px-4 py-3" style={{ borderLeftColor: prov.acc }}>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-[21px] font-semibold leading-tight" style={{ color: prov.acc }}>
+              {prov.name}
+            </h1>
+            <p className="truncate text-[13px] text-fog">{prov.cities}</p>
+          </div>
+          <Link href="/" className="shrink-0 rounded-md px-2.5 py-1.5 text-[13.5px] text-fog hover:bg-snow hover:text-slate">
+            지역 변경
+          </Link>
+          <Link
+            href={writeHref}
+            className="shrink-0 rounded-md bg-maple px-4 py-2 text-[15px] font-medium text-white hover:bg-maple-dark"
+          >
+            글쓰기
+          </Link>
         </div>
-        <Link href="/" className="shrink-0 rounded-md px-2.5 py-1.5 text-[13.5px] text-slate/70 hover:bg-white/60 hover:text-slate">
-          지역 변경
-        </Link>
-        <Link
-          href={writeHref}
-          className="shrink-0 rounded-md bg-maple px-4 py-2 text-[15px] font-medium text-white hover:bg-maple-dark"
-        >
-          글쓰기
-        </Link>
-      </div>
 
-      {/* 카테고리: 아이콘 버튼. 휴대폰은 4칸×2줄, PC는 한 줄 8칸 — 잘리지 않고 다 보이게 */}
-      <nav aria-label="게시판" className="mt-3">
-        <ul className="grid grid-cols-4 gap-1.5 lg:grid-cols-8">
-          <CategoryButton href={`/${prov.slug}`} id="all" label="전체" count={total} active={board === "all"} color={prov.acc} />
-          {BOARDS.map((b) => (
-            <CategoryButton
-              key={b.id}
-              href={`/${prov.slug}/${b.id}`}
-              id={b.id}
-              label={b.name}
-              count={counts[b.id] ?? 0}
-              active={board === b.id}
-              color={prov.acc}
-            />
-          ))}
-        </ul>
-      </nav>
+        {/* 카테고리: 아이콘 버튼. 휴대폰 4칸×2줄, PC 한 줄 8칸 */}
+        <nav aria-label="게시판" className="border-t border-frost px-3 pb-3 pt-3 sm:px-4">
+          <ul className="grid grid-cols-4 gap-1.5 lg:grid-cols-8">
+            <CategoryButton href={`/${prov.slug}`} board={ALL} count={total} active={board === "all"} />
+            {BOARDS.map((b) => (
+              <CategoryButton key={b.id} href={`/${prov.slug}/${b.id}`} board={b} count={counts[b.id] ?? 0} active={board === b.id} />
+            ))}
+          </ul>
+        </nav>
+      </Panel>
 
-      <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <section aria-label={currentBoard?.name ?? "전체 글"}>
-          {currentBoard && <p className="mb-2 text-[13.5px] text-fog">{currentBoard.desc}</p>}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+        <Panel aria-label={currentBoard?.name ?? "전체 글"} className="overflow-hidden">
+          <PanelHead
+            title={currentBoard ? currentBoard.name : "전체 글"}
+            right={currentBoard && <span className="truncate pl-3 text-[13px] text-fog">{currentBoard.desc}</span>}
+          />
           {posts.length === 0 ? (
-            <div className="border-t border-slate py-14 text-center">
+            <div className="py-14 text-center">
               <p className="text-[15px] text-fog">이 게시판에는 아직 글이 없어요.</p>
               <Link href={writeHref} className="mt-2 inline-block text-[15px] font-medium text-maple hover:underline">
                 첫 글 쓰기
               </Link>
             </div>
           ) : (
-            <PostList posts={posts} showBoard={board === "all"} tagColor={theme} />
+            <PostList posts={posts} showBoard={board === "all"} />
           )}
-        </section>
+        </Panel>
 
-        <aside className="space-y-7">
+        <aside className="space-y-3 sm:space-y-4">
           {popular.length > 0 && (
-            <section aria-labelledby="popular-title">
-              <h2 id="popular-title" className="mb-1.5 text-[15px] font-semibold">
-                {prov.short} 인기 글
-              </h2>
-              <ol className="border-t border-slate">
+            <Panel aria-labelledby="popular-title" className="overflow-hidden">
+              <PanelHead id="popular-title" title={`${prov.short} 인기 글`} />
+              <ol className="px-4">
                 {popular.map((p, i) => (
-                  <li key={p.id} data-author={p.author_id} className="border-b border-frost">
-                    <Link href={`/post/${p.id}`} className="flex items-baseline gap-2.5 py-2 hover:bg-snow">
+                  <li key={p.id} data-author={p.author_id} className="border-b border-frost last:border-b-0">
+                    <Link href={`/post/${p.id}`} className="flex items-baseline gap-2.5 py-2 hover:text-fog">
                       <span className="w-4 shrink-0 text-center text-[13px] font-semibold" style={{ color: prov.acc }}>
                         {i + 1}
                       </span>
@@ -111,37 +109,32 @@ export async function BoardPage({ params }: { params: Params }) {
                   </li>
                 ))}
               </ol>
-            </section>
+            </Panel>
           )}
 
-          <section aria-labelledby="region-news-title">
-            <h2 id="region-news-title" className="mb-1.5 text-[15px] font-semibold">
-              {prov.short} 한인 뉴스
-            </h2>
-            <div className="border-t border-slate">
+          <Panel aria-labelledby="region-news-title" className="overflow-hidden">
+            <PanelHead id="region-news-title" title={`${prov.short} 한인 뉴스`} />
+            <div className="px-4">
               <NewsList items={news} compact />
             </div>
-          </section>
+          </Panel>
         </aside>
       </div>
     </main>
   );
 }
 
+// 카테고리 버튼: 아이콘은 늘 그 게시판 색. 선택되면 게시판의 옅은 색 바탕 + 테두리 + 굵게
 function CategoryButton({
   href,
-  id,
-  label,
+  board,
   count,
   active,
-  color,
 }: {
   href: string;
-  id: string;
-  label: string;
+  board: { id: string; name: string; color: string; tint: string };
   count: number;
   active: boolean;
-  color: string;
 }) {
   return (
     <li>
@@ -149,16 +142,16 @@ function CategoryButton({
         href={href}
         aria-current={active ? "page" : undefined}
         className={`flex flex-col items-center justify-center gap-1 rounded-lg border px-1 py-2 text-[13.5px] sm:text-[14.5px] lg:py-2.5 ${
-          active ? "border-transparent font-semibold text-white" : "border-frost text-slate hover:border-slate/40 hover:bg-snow"
+          active ? "font-semibold" : "border-frost text-slate hover:bg-snow"
         }`}
-        style={active ? { backgroundColor: color } : undefined}
+        style={active ? { backgroundColor: board.tint, borderColor: board.color, color: board.color } : undefined}
       >
-        <span style={active ? undefined : { color }}>
-          <BoardIcon id={id} className="h-5 w-5" />
+        <span style={{ color: board.color }}>
+          <BoardIcon id={board.id} className="h-5 w-5" />
         </span>
         <span className="whitespace-nowrap">
-          {label}
-          <span className={`ml-1 text-[12px] ${active ? "text-white/75" : "text-mist"}`}>{count}</span>
+          {board.name}
+          <span className={`ml-1 text-[12px] font-normal ${active ? "opacity-70" : "text-mist"}`}>{count}</span>
         </span>
       </Link>
     </li>
