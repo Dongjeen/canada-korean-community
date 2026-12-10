@@ -25,9 +25,13 @@
 
 ## Next.js 규칙
 
-- 서버 컴포넌트에서 DB나 로그인 정보를 읽는 부분은 **반드시 `<Suspense>`로 감싼 별도 async 컴포넌트**에 둡니다.
-  페이지의 default export는 async가 아닌 껍데기로 두고, 동적인 부분만 Suspense 안에 넣습니다.
-  (예: `web/components/BoardPage.tsx`, `web/app/post/[id]/page.tsx`)
+- 모두에게 똑같은 데이터(글 목록, 글 본문)는 `web/lib/queries.ts`의 `"use cache"` 함수로 읽고,
+  `generateStaticParams`로 미리 만들어 둡니다. 이런 페이지는 Suspense 없이 바로 그립니다
+  (로딩 뼈대가 보이면 React가 일부러 더 기다려서 느려집니다). 예: `web/components/BoardPage.tsx`
+- 로그인 정보나 사람마다 다른 데이터(좋아요 여부, 내 글인지, 차단 목록)를 읽는 부분은
+  **`<Suspense>`로 감싼 별도 async 컴포넌트**에 둡니다. 예: `web/app/post/[id]/page.tsx`의 `PostActions`
+- 글·댓글·좋아요를 바꾸는 서버 액션은 `updateTag(POSTS_TAG)`로 캐시를 비웁니다.
+- 날짜를 "3분 전"처럼 보여 줄 때는 `components/TimeAgo.tsx`를 씁니다. 서버에서 `Date.now()`를 쓰지 마세요.
 - 서버에서 Supabase 클라이언트는 `@/lib/supabase/server`의 `createClient()`만 씁니다.
   이 함수 안에 `await connection()`이 있어서 "Blocking Route"나 `Date.now()` 경고를 막아 줍니다.
 - 로그인 사용자 확인은 `supabase.auth.getClaims()`를 씁니다. 서버 코드에서 `getSession()`을 믿지 마세요.
@@ -62,11 +66,21 @@
 
 ## 디자인 규칙
 
+목표는 "한국 사람이 익숙한 카페형 게시판"입니다. 화려함보다 읽기 편한 것이 우선입니다.
+
 - 색은 `web/app/globals.css`의 `@theme` 토큰만 씁니다:
-  `snow`(배경) `paper`(패널) `slate`(글자) `fog`(보조 글자) `frost`(선) `maple`(빨강) `spruce`(초록).
+  `paper`(기본 흰 바탕) `snow`(표 머리·가격 상자 같은 옅은 바탕) `slate`(글자) `fog`(보조 글자)
+  `mist`(날짜·조회수처럼 가장 옅은 글자) `frost`(구분선) `maple`(빨강) `spruce`(지역 이름).
   `text-red-600`, `bg-gray-50` 같은 Tailwind 기본 색을 새로 쓰지 마세요.
-- 빨강(`maple`)은 단풍잎, 화면당 핵심 버튼 하나(글쓰기 등), 댓글 수에만 씁니다.
-- 모바일 우선입니다. 기본 클래스는 휴대폰, `lg:`는 PC입니다.
-- 글 목록은 카드 나열이 아니라 구분선이 있는 줄 목록(`divide-y`)입니다.
-- 메타 정보를 `A · B · C`처럼 가운뎃점으로 잇지 말고 간격(`gap-x-3`)으로 나눕니다.
-- 버튼 문구는 동작을 그대로 씁니다 ("글 올리기", "신고하기"). 화살표(→)를 붙이지 않습니다.
+- 바탕은 흰색이고, 구역은 상자 대신 얇은 선(`border-frost`)으로 나눕니다. 목록 위에는 진한 선(`border-slate`) 하나.
+- 글자 굵기: 본문과 목록 제목은 보통(400), 이름·라벨은 `font-medium`(500), 페이지 제목만 `font-semibold`(600).
+  `font-bold`, `font-extrabold`, `tracking-tight`는 쓰지 않습니다.
+- 글자 크기는 픽셀로 씁니다: 본문 17px(상세), 목록 15px, 보조 13~14px, 페이지 제목 22~24px.
+- 둥근 모서리: 입력칸·버튼·작은 상자는 `rounded-lg`/`rounded-md`, 좋아요 버튼만 `rounded-full`.
+- 빨강(`maple`)은 단풍잎 로고, 글쓰기·글 올리기 버튼, 댓글 수 `[3]`에만 씁니다.
+- 글 목록은 `components/PostList.tsx`를 씁니다. 한 줄에 `[게시판] 제목 [댓글수]`, PC는 표(제목·글쓴이·날짜·조회).
+- 게시판 이동은 위쪽 탭 메뉴입니다. 현재 탭은 아래 진한 선 + `font-semibold`.
+- 모바일 우선입니다. 기본 클래스는 휴대폰, `sm:`/`lg:`는 넓은 화면입니다.
+- 메타 정보를 `A · B · C`처럼 가운뎃점으로 잇지 말고 간격(`gap-2.5`, `gap-x-3`)으로 나눕니다.
+- 문구는 있는 그대로 씁니다 ("로그인", "회원가입", "글 올리기"). 광고 문구, 이모지, 화살표(→)를 붙이지 않습니다.
+- 첫 화면에 큰 제목·설명 문단(히어로)을 두지 않습니다. 홈은 지역 바로가기와 최신 글입니다.

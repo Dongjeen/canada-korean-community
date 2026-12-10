@@ -1,44 +1,49 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { PROVINCES } from "@/lib/constants";
-import { MapleLeaf } from "@/components/MapleLeaf";
+import { getLatestPosts } from "@/lib/queries";
+import { PostList } from "@/components/PostList";
+import { BlockedStyle } from "@/components/BlockedStyle";
 
-export default function Home() {
+export default async function Home() {
+  const latest = await getLatestPosts(20);
+
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:py-20">
-      <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
-        <section className="lg:sticky lg:top-32 lg:self-start">
-          <MapleLeaf className="h-16 w-16 text-maple sm:h-20 sm:w-20" />
-          <h1 className="mt-6 text-4xl font-extrabold leading-[1.15] tracking-tight sm:text-5xl">
-            캐나다 어디에
-            <br />
-            계세요?
-          </h1>
-          <p className="mt-5 max-w-md text-lg leading-relaxed text-fog">
-            지역을 고르면 그 동네 한인들이 올린 일자리, 렌트, 중고 거래, 생활 정보를 모아서 보여 드려요.
-          </p>
-        </section>
+    <main className="mx-auto max-w-5xl px-4 pb-16 pt-8 sm:px-6">
+      <Suspense fallback={null}>
+        <BlockedStyle />
+      </Suspense>
 
-        <nav aria-label="지역 선택" className="overflow-hidden rounded-2xl border border-frost bg-paper">
-          <ul className="divide-y divide-frost">
-            {PROVINCES.map((p) => (
-              <li key={p.code}>
-                <Link href={`/${p.slug}`} className="group flex items-center gap-4 px-5 py-4 hover:bg-snow sm:px-6">
-                  <span className="w-12 shrink-0 text-[15px] font-extrabold text-spruce">
-                    {p.code === "TERR" ? "준주" : p.code}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-bold">{p.name}</span>
-                    <span className="block truncate text-sm text-fog">{p.cities}</span>
-                  </span>
-                  <svg viewBox="0 0 20 20" className="h-5 w-5 shrink-0 text-frost group-hover:text-slate" aria-hidden="true">
-                    <path d="m7.5 4.5 5.5 5.5-5.5 5.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </div>
+      <section aria-labelledby="regions-title">
+        <h1 id="regions-title" className="mb-3 text-[17px] font-semibold">
+          지역 게시판
+        </h1>
+        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+          {PROVINCES.map((p) => (
+            <li key={p.code}>
+              <Link
+                href={`/${p.slug}`}
+                className="block rounded-lg border border-frost px-3 py-2.5 text-center hover:border-slate sm:px-4 sm:py-3 sm:text-left"
+              >
+                <span className="block text-[15px] font-medium sm:hidden">{p.short}</span>
+                <span className="hidden text-[15px] font-medium sm:block">{p.name}</span>
+                <span className="hidden truncate text-[13px] text-mist sm:block">{p.cities}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="latest-title" className="mt-12">
+        <h2 id="latest-title" className="mb-3 text-[17px] font-semibold">
+          캐나다 전체 최신 글
+        </h2>
+        {latest.length === 0 ? (
+          <p className="border-t border-slate py-12 text-center text-[15px] text-fog">아직 올라온 글이 없어요.</p>
+        ) : (
+          <PostList posts={latest} showBoard showProv />
+        )}
+      </section>
     </main>
   );
 }
