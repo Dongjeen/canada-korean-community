@@ -102,7 +102,8 @@
   `font-bold`, `font-extrabold`, `tracking-tight`는 쓰지 않습니다.
 - 글자 크기는 픽셀로 씁니다: 본문 17px(상세), 목록 15px, 보조 13~14px, 페이지 제목 22~24px.
 - 둥근 모서리: 입력칸·버튼·작은 상자는 `rounded-lg`/`rounded-md`, 좋아요 버튼만 `rounded-full`.
-- 빨강(`maple`)은 단풍잎 로고, 헤더 위쪽 띠, 글쓰기·글 올리기 버튼, 댓글 수에만 씁니다. 지역 색으로 빨강을 쓰지 않습니다.
+- 빨강(`maple`)은 단풍잎 로고, 글쓰기·글 올리기·쪽지 보내기(대화방) 버튼, 댓글 수, 안 읽은 쪽지 표시에만 씁니다. 지역 색으로 빨강을 쓰지 않습니다.
+  (헤더 위쪽의 얇은 빨간 띠는 어설퍼 보인다는 의견으로 없앴습니다.)
 - 지역·게시판 목록은 `components/BoardList.tsx`: 정렬(최신·조회·댓글·좋아요), 기간(오늘·1주일·1개월), 20개씩 페이지 번호.
   최신 300개를 받아 두고 브라우저에서 고르므로 주소(`?sort=&period=&page=`)만 바뀌고 바로 그려집니다.
   게시판 글이 300개를 넘기 시작하면 서버에서 페이지를 나누는 방식으로 바꿔야 합니다.
@@ -120,10 +121,19 @@
 - 모바일 우선입니다. 기본 클래스는 휴대폰, `sm:`/`lg:`는 넓은 화면입니다.
 - 메타 정보를 `A · B · C`처럼 가운뎃점으로 잇지 말고 간격(`gap-2.5`, `gap-x-3`)으로 나눕니다.
   휴대폰 목록 둘째 줄: 글쓴이(`fog`, `font-medium`) → 시간 → 하트+좋아요 수 → 눈+조회수 (글자 "좋아요/조회" 대신 그림).
-- 헤더 오른쪽은 테두리 있는 버튼: 검색(돋보기), 로그인 / 로그인 후 동그란 첫 글자 + 닉네임(내 정보). 앱 헤더와 같은 모양.
+- 헤더(`components/SiteHeader.tsx`): 윗줄(로고 + 테두리 있는 버튼: 검색, 쪽지(로그인 시, 안 읽은 수), 첫 글자 + 닉네임)은 화면 위에 붙고,
+  아랫줄 지역 메뉴(`components/RegionNav.tsx`: 홈·전체 글·11개 지역, 지역 색 점, 지금 위치는 밑줄)는 같이 올라갑니다.
+- 맨 아래는 `components/SiteFooter.tsx`. 홈의 모든 상자 제목은 아이콘 칸 + 제목 + "더보기"(`Panel.tsx`의 `PanelHead icon`, `MoreLink`, `PanelIcons`).
+- 표 머리(제목·글쓴이·날짜…)는 흰 바탕 + `mist` 글자. 회색 바탕을 깔면 상자 밖 회색과 이어져 보여서 쓰지 않습니다.
 - 문구는 있는 그대로 씁니다 ("로그인", "회원가입", "글 올리기"). 광고 문구, 이모지, 화살표(→)를 붙이지 않습니다.
+- "더보기" 주소: 최신 글 `/all`, 인기 글 `/all?sort=views&period=week`, 게시판 상자 `/all/{게시판}`, 최근 댓글 `/comments`, 뉴스 `/news`.
+  `/all`은 캐나다 전체 목록(`lib/constants.ts`의 `CANADA`, `findArea`). `/all/write`는 글쓰기에서 지역을 고릅니다.
+- 쪽지: 글 상세 "쪽지 보내기" → `/messages/[id]`, 쪽지함 `/messages`. 쓰기는 DB 함수로만(`start_conversation`, `send_message`,
+  `mark_conversation_read`, `leave_conversation`, `unread_conversation_count`). 에러는 코드(`MS001`~`MS005`) → `lib/messages.ts`.
+  대화방은 `components/MessageLive.tsx`가 5초마다 새로 읽고, 헤더 숫자는 `components/MessagesLink.tsx`가 브라우저에서 셉니다
+  (서버에서 세면 모든 페이지가 DB를 한 번 더 기다림). 신고된 쪽지만 관리자가 볼 수 있습니다(RLS).
 - 첫 화면에 큰 제목·설명 문단(히어로)을 두지 않습니다. 홈은 포털형: 지역 바로가기(+ 로그인 시 "내 지역") →
-  [최신 글 | 인기 글·뉴스] → 게시판별 최신 글 상자(`components/BoardBox.tsx`) 7개 + 최근 댓글(`components/RecentComments.tsx`) 1개.
+  [최신 글 | 인기 글·뉴스] → 게시판별 최신 글 상자(`components/BoardBox.tsx`) 7개 + 최근 댓글(`components/RecentComments.tsx`) 1개. 상자마다 "더보기".
 - 빈 회색 칸이 생기지 않게: 두 칸 그리드는 `items-start`를 쓰지 않고(같은 높이로 늘어남), 오른쪽 마지막 상자에 `flex-1`.
   아래 상자는 8개라 2칸·4칸으로 나눠 떨어짐. 상자 수를 바꾸면 칸 수도 같이 맞출 것.
 - 24시간 안의 새 글에는 `components/NewBadge.tsx`("N")를 붙입니다. 지금 시각이 필요해서 브라우저에서 계산합니다.

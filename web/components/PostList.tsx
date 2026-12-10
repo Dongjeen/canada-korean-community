@@ -32,7 +32,7 @@ export function PostList({
   return (
     <div>
       {/* 표 머리: PC에서만 */}
-      <div className={`hidden border-b border-frost bg-snow px-4 py-2 text-[13px] text-fog lg:grid ${cols}`}>
+      <div className={`hidden border-b border-frost px-4 py-2 text-[12.5px] text-mist lg:grid ${cols}`}>
         <span>제목</span>
         {showPrice && <span className="text-right pr-4">가격</span>}
         <span>글쓴이</span>

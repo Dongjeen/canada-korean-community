@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/app/login/actions";
 import { CurrentPathInput, LoginLink } from "@/components/AuthLinks";
+import { MessagesLink } from "@/components/MessagesLink";
 
 export async function UserMenu() {
   const supabase = await createClient();
@@ -23,10 +24,11 @@ export async function UserMenu() {
   const nickname = (claims.user_metadata?.nickname as string | undefined) ?? "회원";
 
   return (
-    <form action={logout} className="flex items-center gap-1 text-[14px]">
+    <form action={logout} className="flex items-center gap-2 text-[14px]">
       <Suspense fallback={null}>
         <CurrentPathInput />
       </Suspense>
+      <MessagesLink />
       {/* 동그란 첫 글자 + 닉네임 = 내 정보 버튼 */}
       <Link href="/me" aria-label={`내 정보 ${nickname}`} className="flex h-9 max-w-40 items-center gap-1.5 rounded-lg border border-line pr-2.5 pl-1 font-medium hover:bg-snow">
         <span aria-hidden="true" className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-snow text-[13px] font-semibold text-fog">

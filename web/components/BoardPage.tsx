@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BOARDS, findProvince, isBoardId } from "@/lib/constants";
+import { BOARDS, findArea, isBoardId } from "@/lib/constants";
 import { getBoardData } from "@/lib/queries";
 import { getNews } from "@/lib/news";
 import { BlockedStyle } from "@/components/BlockedStyle";
@@ -10,7 +10,7 @@ import { BoardList, PAGE_SIZE } from "@/components/BoardList";
 import { PRICE_BOARDS } from "@/components/PostList";
 import { NewsList } from "@/components/NewsList";
 import { BoardIcon } from "@/components/BoardIcon";
-import { Panel, PanelHead } from "@/components/Panel";
+import { MoreLink, Panel, PanelHead, PanelIcons } from "@/components/Panel";
 
 type Params = Promise<{ prov: string; board?: string }>;
 
@@ -23,8 +23,9 @@ export async function BoardPage({ params }: { params: Params }) {
   const { prov: slug, board: boardParam } = await params;
 
   // URL 검사: 없는 지역이나 게시판이면 404
-  const prov = findProvince(slug);
+  const prov = findArea(slug); // 11개 지역 또는 all(캐나다 전체)
   if (!prov) notFound();
+  const isAll = prov.slug === "all";
   const board = boardParam ?? "all";
   if (board !== "all" && !isBoardId(board)) notFound();
 
@@ -32,7 +33,7 @@ export async function BoardPage({ params }: { params: Params }) {
   const [current, all, news] = await Promise.all([
     getBoardData(prov.code, board),
     board === "all" ? null : getBoardData(prov.code, "all"),
-    getNews(prov.code, 6),
+    getNews(isAll ? "CANADA" : prov.code, 6),
   ]);
   const { posts, counts, total } = current;
   const popular = [...(all ?? current).posts].sort((a, b) => b.views - a.views).slice(0, 5);
@@ -55,9 +56,11 @@ export async function BoardPage({ params }: { params: Params }) {
             </h1>
             <p className="truncate text-[13px] text-fog">{prov.cities}</p>
           </div>
-          <Link href="/" className="shrink-0 rounded-md px-2.5 py-1.5 text-[13.5px] text-fog hover:bg-snow hover:text-slate">
-            지역 변경
-          </Link>
+          {!isAll && (
+            <Link href="/" className="shrink-0 rounded-md px-2.5 py-1.5 text-[13.5px] text-fog hover:bg-snow hover:text-slate">
+              지역 변경
+            </Link>
+          )}
           <Link
             href={writeHref}
             className="shrink-0 rounded-md bg-maple px-4 py-2 text-[15px] font-medium text-white hover:bg-maple-dark"
@@ -96,12 +99,13 @@ export async function BoardPage({ params }: { params: Params }) {
             </div>
           ) : (
             // 필터·페이지는 주소의 ?값을 브라우저에서 읽음. 읽기 전에는 서버가 그린 첫 페이지를 그대로 보여 줌
-            <Suspense fallback={<PostList posts={posts.slice(0, PAGE_SIZE)} showBoard={board === "all"} showPrice={PRICE_BOARDS.includes(board)} />}>
+            <Suspense fallback={<PostList posts={posts.slice(0, PAGE_SIZE)} showBoard={board === "all"} showProv={isAll} showPrice={PRICE_BOARDS.includes(board)} />}>
               <BoardList
                 posts={posts}
                 showBoard={board === "all"}
+                showProv={isAll}
                 showPrice={PRICE_BOARDS.includes(board)}
-                searchHref={`/search?prov=${prov.slug}${board === "all" ? "" : `&board=${board}`}`}
+                searchHref={`/search?${isAll ? "" : `prov=${prov.slug}&`}${board === "all" ? "" : `board=${board}`}`.replace(/[?&]$/, "")}
               />
             </Suspense>
           )}
@@ -110,7 +114,7 @@ export async function BoardPage({ params }: { params: Params }) {
         <aside className="flex flex-col gap-3 sm:gap-4">
           {popular.length > 0 && (
             <Panel aria-labelledby="popular-title" className="overflow-hidden">
-              <PanelHead id="popular-title" title={`${prov.short} 인기 글`} />
+              <PanelHead id="popular-title" icon={PanelIcons.popular} title={isAll ? "인기 글" : `${prov.short} 인기 글`} />
               <ol className="px-4">
                 {popular.map((p, i) => (
                   <li key={p.id} data-author={p.author_id} className="border-b border-frost last:border-b-0">
@@ -127,7 +131,12 @@ export async function BoardPage({ params }: { params: Params }) {
           )}
 
           <Panel aria-labelledby="region-news-title" className="flex-1 overflow-hidden">
-            <PanelHead id="region-news-title" title={`${prov.short} 한인 뉴스`} />
+            <PanelHead
+              id="region-news-title"
+              icon={PanelIcons.news}
+              title={isAll ? "한인 뉴스" : `${prov.short} 한인 뉴스`}
+              right={<MoreLink href="/news" label="한인 뉴스 더보기" />}
+            />
             <div className="px-4">
               <NewsList items={news} compact />
             </div>

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { findProvince, isBoardId } from "@/lib/constants";
+import { findArea, isBoardId } from "@/lib/constants";
 import { WriteForm } from "@/components/WriteForm";
 import { loginHref } from "@/lib/next-path";
 
@@ -26,7 +26,7 @@ async function WriteContent({ params, searchParams }: { params: Params; searchPa
   const { prov: slug } = await params;
   const { board } = await searchParams;
 
-  const prov = findProvince(slug);
+  const prov = findArea(slug); // all이면 글쓰기 화면에서 지역을 고름
   if (!prov) notFound();
 
   // 글쓰기는 로그인한 사람만

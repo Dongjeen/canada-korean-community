@@ -106,7 +106,7 @@ export async function deleteComment(commentId: number, postId: number) {
 export type ReportState = { error: string | null; done?: boolean };
 
 export async function reportContent(
-  targetType: "post" | "comment",
+  targetType: "post" | "comment" | "message",
   targetId: number,
   postId: number,
   _prev: ReportState,
@@ -130,7 +130,7 @@ export async function reportContent(
     return { error: `신고 실패: ${error.message}` };
   }
 
-  revalidatePath(`/post/${postId}`);
+  if (postId > 0) revalidatePath(`/post/${postId}`);
   return { error: null, done: true };
 }
 

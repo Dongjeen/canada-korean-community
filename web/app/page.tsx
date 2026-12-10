@@ -6,7 +6,7 @@ import { getNews } from "@/lib/news";
 import { PostList } from "@/components/PostList";
 import { NewsList } from "@/components/NewsList";
 import { BlockedStyle } from "@/components/BlockedStyle";
-import { Panel, PanelHead } from "@/components/Panel";
+import { MoreLink, Panel, PanelHead, PanelIcons } from "@/components/Panel";
 import { BoardBox } from "@/components/BoardBox";
 import { MyRegion } from "@/components/MyRegion";
 import { ProvCode } from "@/components/ProvCode";
@@ -31,16 +31,19 @@ export default async function Home() {
         <BlockedStyle />
       </Suspense>
 
-      <Panel aria-labelledby="regions-title" className="px-4 pb-4 pt-3">
-        <div className="mb-2.5 flex items-center justify-between gap-3">
-          <h1 id="regions-title" className="text-[16px] font-semibold">
+      <Panel aria-labelledby="regions-title" className="overflow-hidden">
+        <div className="flex items-center gap-2 border-b border-frost px-4 py-2.5">
+          <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-snow text-slate">
+            {PanelIcons.region}
+          </span>
+          <h1 id="regions-title" className="flex-1 text-[15px] font-semibold">
             지역 게시판
           </h1>
           <Suspense fallback={null}>
             <MyRegion />
           </Suspense>
         </div>
-        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+        <ul className="grid grid-cols-3 gap-2 p-4 sm:grid-cols-4 lg:grid-cols-6">
           {PROVINCES.map((p) => (
             <li key={p.code}>
               <Link
@@ -65,7 +68,7 @@ export default async function Home() {
       {/* 두 칸의 아래 끝을 맞춤: 오른쪽 마지막 상자(뉴스)가 남는 높이를 채움 → 회색 빈칸이 생기지 않음 */}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Panel aria-labelledby="latest-title" className="overflow-hidden">
-          <PanelHead id="latest-title" title="캐나다 전체 최신 글" />
+          <PanelHead id="latest-title" icon={PanelIcons.latest} title="캐나다 전체 최신 글" right={<MoreLink href="/all" label="캐나다 전체 글 더보기" />} />
           {latest.length === 0 ? (
             <p className="py-12 text-center text-[15px] text-fog">아직 올라온 글이 없어요.</p>
           ) : (
@@ -76,7 +79,7 @@ export default async function Home() {
         <aside className="flex flex-col gap-3 sm:gap-4">
           {popular.length > 0 && (
             <Panel aria-labelledby="popular-title" className="overflow-hidden">
-              <PanelHead id="popular-title" title="인기 글" />
+              <PanelHead id="popular-title" icon={PanelIcons.popular} title="인기 글" right={<MoreLink href="/all?sort=views&period=week" label="인기 글 더보기" />} />
               <ol className="px-4 py-1">
                 {popular.map((p, i) => {
                   return (
@@ -96,12 +99,9 @@ export default async function Home() {
           <Panel aria-labelledby="news-title" className="flex-1 overflow-hidden">
             <PanelHead
               id="news-title"
+              icon={PanelIcons.news}
               title="한인 뉴스"
-              right={
-                <Link href="/news" className="text-[13px] text-fog hover:text-slate">
-                  더보기
-                </Link>
-              }
+              right={<MoreLink href="/news" label="한인 뉴스 더보기" />}
             />
             <div className="px-4">
               <NewsList items={news} compact />

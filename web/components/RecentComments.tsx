@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ProvCode } from "@/components/ProvCode";
 import type { RecentComment } from "@/lib/queries";
-import { Panel } from "@/components/Panel";
+import { MoreLink, Panel } from "@/components/Panel";
 
 // 최근 댓글 상자 (게시판별 상자와 같은 모양). 댓글 내용 + 어느 글인지
 export function RecentComments({ comments }: { comments: RecentComment[] }) {
@@ -13,7 +13,8 @@ export function RecentComments({ comments }: { comments: RecentComment[] }) {
             <path d="M5 5h14v10H10l-4 4v-4H5z" strokeLinejoin="round" />
           </svg>
         </span>
-        <h2 className="text-[15px] font-semibold">최근 댓글</h2>
+        <h2 className="flex-1 text-[15px] font-semibold">최근 댓글</h2>
+        <MoreLink href="/comments" label="최근 댓글 더보기" />
       </div>
       {comments.length === 0 ? (
         <p className="px-4 py-6 text-center text-[13.5px] text-mist">아직 댓글이 없어요.</p>

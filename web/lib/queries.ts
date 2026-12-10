@@ -12,6 +12,7 @@ const LIVE = { stale: 30, revalidate: 30, expire: 3600 };
 
 export type PostRow = {
   id: number;
+  prov: string;
   board: string;
   title: string;
   body?: string; // 목록에서는 안 받음 (가볍게)
@@ -40,14 +41,15 @@ export async function getBoardData(provCode: string, board: string) {
   let postsQuery = supabase
     .from("posts")
     .select(
-      "id, board, title, price, views, created_at, author_id, author:profiles!posts_author_id_fkey(nickname), likes(count), comments(count)"
+      "id, prov, board, title, price, views, created_at, author_id, author:profiles!posts_author_id_fkey(nickname), likes(count), comments(count)"
     )
-    .eq("prov", provCode)
     .order("created_at", { ascending: false })
     .limit(BOARD_LIMIT);
+  if (provCode !== "ALL") postsQuery = postsQuery.eq("prov", provCode); // ALL = 캐나다 전체
   if (board !== "all") postsQuery = postsQuery.eq("board", board);
 
-  const countsQuery = supabase.from("posts").select("board").eq("prov", provCode);
+  let countsQuery = supabase.from("posts").select("board");
+  if (provCode !== "ALL") countsQuery = countsQuery.eq("prov", provCode);
 
   const [postsResult, countsResult] = await Promise.all([postsQuery, countsQuery]);
   if (postsResult.error) throw new Error(postsResult.error.message);

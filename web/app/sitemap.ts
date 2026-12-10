@@ -9,6 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: SITE_URL, changeFrequency: "hourly", priority: 1 },
     { url: `${SITE_URL}/news`, changeFrequency: "hourly", priority: 0.5 },
+    { url: `${SITE_URL}/all`, changeFrequency: "hourly", priority: 0.8 },
     ...PROVINCES.map((p) => ({ url: `${SITE_URL}/${p.slug}`, changeFrequency: "hourly" as const, priority: 0.9 })),
     ...PROVINCES.flatMap((p) => BOARDS.map((b) => ({ url: `${SITE_URL}/${p.slug}/${b.id}`, changeFrequency: "daily" as const, priority: 0.7 }))),
     ...ids.map((id) => ({ url: `${SITE_URL}/post/${id}`, changeFrequency: "weekly" as const, priority: 0.6 })),
