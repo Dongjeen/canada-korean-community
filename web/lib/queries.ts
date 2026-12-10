@@ -14,7 +14,7 @@ export type PostRow = {
   id: number;
   board: string;
   title: string;
-  body: string;
+  body?: string; // 목록에서는 안 받음 (가볍게)
   price: string | null;
   views: number;
   created_at: string;
@@ -27,6 +27,9 @@ export type PostRow = {
 export type PostDetail = Omit<PostRow, "comments"> & { prov: string };
 
 // 지역별 글 목록 + 게시판별 개수 (모든 방문자에게 같은 결과 → 캐시)
+// 최신 300개까지 한 번에 받아서, 정렬·기간 필터·페이지 나누기는 브라우저에서 함 (components/BoardList.tsx).
+// 그래야 페이지가 미리 만들어진 채로 빠르게 열림. 한 게시판 글이 300개를 넘기 시작하면 서버에서 페이지를 나누는 방식으로 바꿀 것.
+export const BOARD_LIMIT = 300;
 export async function getBoardData(provCode: string, board: string) {
   "use cache: remote";
   cacheLife(LIVE);
@@ -37,11 +40,11 @@ export async function getBoardData(provCode: string, board: string) {
   let postsQuery = supabase
     .from("posts")
     .select(
-      "id, board, title, body, price, views, created_at, author_id, author:profiles!posts_author_id_fkey(nickname), likes(count), comments(count)"
+      "id, board, title, price, views, created_at, author_id, author:profiles!posts_author_id_fkey(nickname), likes(count), comments(count)"
     )
     .eq("prov", provCode)
     .order("created_at", { ascending: false })
-    .limit(50);
+    .limit(BOARD_LIMIT);
   if (board !== "all") postsQuery = postsQuery.eq("board", board);
 
   const countsQuery = supabase.from("posts").select("board").eq("prov", provCode);
@@ -101,7 +104,7 @@ export async function getLatestPosts(limit: number) {
   const { data } = await createPublicClient()
     .from("posts")
     .select(
-      "id, prov, board, title, body, price, views, created_at, author_id, author:profiles!posts_author_id_fkey(nickname), likes(count), comments(count)"
+      "id, prov, board, title, price, views, created_at, author_id, author:profiles!posts_author_id_fkey(nickname), likes(count), comments(count)"
     )
     .order("created_at", { ascending: false })
     .limit(limit);
@@ -110,7 +113,7 @@ export async function getLatestPosts(limit: number) {
 }
 
 const LIST_SELECT =
-  "id, prov, board, title, body, price, views, created_at, author_id, author:profiles!posts_author_id_fkey(nickname), likes(count), comments(count)";
+  "id, prov, board, title, price, views, created_at, author_id, author:profiles!posts_author_id_fkey(nickname), likes(count), comments(count)";
 
 // 인기 글: 조회수 순 (지역을 주면 그 지역만)
 export async function getPopularPosts(limit: number, provCode?: string) {
@@ -144,7 +147,7 @@ export function cleanQuery(q: string) {
   return q.replace(/[,()*%\\:"]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
 }
 
-export async function searchPosts(q: string, provCode?: string) {
+export async function searchPosts(q: string, provCode?: string, board?: string) {
   "use cache: remote";
   cacheLife(LIVE);
   cacheTag(POSTS_TAG);
@@ -158,6 +161,7 @@ export async function searchPosts(q: string, provCode?: string) {
     .order("created_at", { ascending: false })
     .limit(50);
   if (provCode) query = query.eq("prov", provCode);
+  if (board) query = query.eq("board", board);
   const { data, error } = await query;
   if (error) throw new Error(error.message);
   return (data ?? []) as unknown as LatestPost[];

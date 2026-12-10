@@ -4,6 +4,7 @@ import { BoardTag } from "@/components/BoardTag";
 import type { PostRow } from "@/lib/queries";
 import { TimeAgo } from "@/components/TimeAgo";
 import { NewBadge } from "@/components/NewBadge";
+import { LiveViewCount, LiveViewsProvider } from "@/components/LiveViews";
 
 type Item = PostRow & { prov?: string };
 
@@ -27,11 +28,13 @@ export function PostList({
         <span className="text-right">조회</span>
       </div>
 
-      <ul>
-        {posts.map((p) => (
-          <PostItem key={p.id} post={p} showBoard={showBoard} showProv={showProv} />
-        ))}
-      </ul>
+      <LiveViewsProvider ids={posts.map((p) => p.id)}>
+        <ul>
+          {posts.map((p) => (
+            <PostItem key={p.id} post={p} showBoard={showBoard} showProv={showProv} />
+          ))}
+        </ul>
+      </LiveViewsProvider>
     </div>
   );
 }
@@ -77,7 +80,7 @@ function PostItem({
           </span>
           <span className="lg:text-right lg:text-[13px]">
             <span className="lg:hidden">조회 </span>
-            {p.views.toLocaleString()}
+            <LiveViewCount id={p.id} initial={p.views} />
           </span>
         </span>
       </Link>

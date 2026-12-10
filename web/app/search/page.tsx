@@ -1,16 +1,16 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PROVINCES } from "@/lib/constants";
+import { PROVINCES, boardOf } from "@/lib/constants";
 import { searchPosts } from "@/lib/queries";
 import { PostList } from "@/components/PostList";
 import { SearchBox } from "@/components/SearchBox";
 import { Panel, PanelHead } from "@/components/Panel";
 import { BlockedStyle } from "@/components/BlockedStyle";
 
-export const metadata: Metadata = { title: "검색 | 캐나다 한인 커뮤니티" };
+export const metadata: Metadata = { title: "검색" };
 
-type SP = Promise<{ q?: string; prov?: string }>;
+type SP = Promise<{ q?: string; prov?: string; board?: string }>;
 
 // 검색 화면. 주소의 ?q= 는 사람마다 다르므로 Suspense 안에서 읽음
 export default function SearchPage({ searchParams }: { searchParams: SP }) {
@@ -27,23 +27,36 @@ export default function SearchPage({ searchParams }: { searchParams: SP }) {
 }
 
 async function SearchResults({ searchParams }: { searchParams: SP }) {
-  const { q = "", prov: provSlug } = await searchParams;
+  const { q = "", prov: provSlug, board: boardParam } = await searchParams;
   const prov = PROVINCES.find((p) => p.slug === provSlug);
+  const board = boardParam ? boardOf(boardParam) : undefined; // 게시판 안에서 검색했을 때
   const term = q.trim();
-  const posts = term ? await searchPosts(term, prov?.code) : [];
+  const posts = term ? await searchPosts(term, prov?.code, board?.id) : [];
+  const boardQs = board ? `&board=${board.id}` : "";
 
   return (
     <>
       <Panel className="px-4 py-4">
         <h1 className="mb-3 text-[20px] font-semibold">검색</h1>
-        <SearchBox defaultValue={term} />
+        <SearchBox defaultValue={term} hidden={board ? { board: board.id, ...(prov ? { prov: prov.slug } : {}) } : prov ? { prov: prov.slug } : undefined} />
+        {board && (
+          <p className="mt-2 text-[13.5px] text-fog">
+            <span className="font-medium" style={{ color: board.color }}>
+              {board.name}
+            </span>{" "}
+            게시판에서 찾는 중{" "}
+            <Link href={`/search?q=${encodeURIComponent(term)}${prov ? `&prov=${prov.slug}` : ""}`} className="ml-1 underline underline-offset-4">
+              모든 게시판에서 찾기
+            </Link>
+          </p>
+        )}
         {/* 지역 좁히기: 선택한 지역은 지역 색 */}
         <div className="no-scrollbar -mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4">
-          <RegionChip href={`/search?q=${encodeURIComponent(term)}`} active={!prov} label="전체" />
+          <RegionChip href={`/search?q=${encodeURIComponent(term)}${boardQs}`} active={!prov} label="전체" />
           {PROVINCES.map((p) => (
             <RegionChip
               key={p.code}
-              href={`/search?q=${encodeURIComponent(term)}&prov=${p.slug}`}
+              href={`/search?q=${encodeURIComponent(term)}&prov=${p.slug}${boardQs}`}
               active={prov?.code === p.code}
               label={p.short}
               color={p.acc}
