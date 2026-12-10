@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { createPost, type FormState } from "@/app/post/actions";
-import { BOARDS } from "@/lib/constants";
+import { BOARDS, PROVINCES } from "@/lib/constants";
 
 const field = "w-full rounded-lg border border-line px-3.5 text-[16px] placeholder:text-mist focus:border-slate focus:outline-none";
 
@@ -11,7 +11,22 @@ export function WriteForm({ provSlug, defaultBoard }: { provSlug: string; defaul
 
   return (
     <form action={action} className="space-y-5">
-      <input type="hidden" name="prov" value={provSlug} />
+      {/* 캐나다 전체(/all)에서 글쓰기를 누르면 지역을 고르게 함 */}
+      {provSlug === "all" ? (
+        <label className="block">
+          <span className="mb-1.5 block text-[14px] font-medium">지역</span>
+          <select name="prov" required defaultValue="" className={`${field} h-12 bg-paper`}>
+            <option value="" disabled>
+              지역 선택
+            </option>
+            {PROVINCES.map((p) => (
+              <option key={p.slug} value={p.slug}>{p.name}</option>
+            ))}
+          </select>
+        </label>
+      ) : (
+        <input type="hidden" name="prov" value={provSlug} />
+      )}
 
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="block">

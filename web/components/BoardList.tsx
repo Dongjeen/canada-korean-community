@@ -30,10 +30,12 @@ export function BoardList({
   posts,
   showBoard,
   showPrice = false,
+  showProv = false,
   searchHref,
 }: {
   posts: Item[];
   showBoard: boolean;
+  showProv?: boolean; // 캐나다 전체 목록에서 지역 약자(AB·BC…)를 보여 줌
   showPrice?: boolean;
   searchHref: string; // 이 게시판에서 검색할 때 보낼 /search?... 주소 (q 앞부분)
 }) {
@@ -114,7 +116,7 @@ export function BoardList({
       {list.length === 0 ? (
         <p className="py-12 text-center text-[15px] text-fog">조건에 맞는 글이 없어요.</p>
       ) : (
-        <PostList posts={list} showBoard={showBoard} showProv={false} showPrice={showPrice} />
+        <PostList posts={list} showBoard={showBoard} showProv={showProv} showPrice={showPrice} />
       )}
 
       {pages > 1 && <Pager page={page} pages={pages} hrefFor={(n) => hrefWith({ page: String(n) })} />}

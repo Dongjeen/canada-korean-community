@@ -15,6 +15,7 @@ import { BlockedStyle } from "@/components/BlockedStyle";
 import { BoardTag } from "@/components/BoardTag";
 import { loginHref } from "@/lib/next-path";
 import { blockUser, deleteComment, deletePost, toggleLike } from "@/app/post/actions";
+import { startConversation } from "@/app/messages/actions";
 
 type Params = Promise<{ id: string }>;
 
@@ -176,6 +177,21 @@ async function PostActions({ post, provSlug, likeCount }: { post: PostDetail; pr
           좋아요 {likeCount}
         </Link>
       )}
+      {/* 쪽지 보내기: 남의 글에서만. 로그인 전이면 로그인 후 이 글로 돌아옴 */}
+      {canModerate && (
+        <form action={startConversation.bind(null, post.id)}>
+          <button type="submit" className="inline-flex items-center gap-1.5 rounded-full border border-line px-4 py-2 hover:border-slate">
+            <MessageIcon />
+            쪽지 보내기
+          </button>
+        </form>
+      )}
+      {!userId && (
+        <Link href={loginHref(`/post/${post.id}`)} className="inline-flex items-center gap-1.5 rounded-full border border-line px-4 py-2 hover:border-slate">
+          <MessageIcon />
+          쪽지 보내기
+        </Link>
+      )}
       <span className="flex-1" />
       {isMine && (
         <form action={deletePost.bind(null, post.id, provSlug)}>
@@ -198,6 +214,14 @@ async function PostActions({ post, provSlug, likeCount }: { post: PostDetail; pr
         </>
       )}
     </div>
+  );
+}
+
+function MessageIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 5.5h16v11H9l-5 3.5v-14.5Z" />
+    </svg>
   );
 }
 

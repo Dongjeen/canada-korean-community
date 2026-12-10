@@ -10,9 +10,9 @@ export function ReportButton({
   targetId,
   postId,
 }: {
-  targetType: "post" | "comment";
+  targetType: "post" | "comment" | "message";
   targetId: number;
-  postId: number;
+  postId: number; // 쪽지 신고는 0
 }) {
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState(

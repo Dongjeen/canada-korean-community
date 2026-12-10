@@ -13,7 +13,7 @@ async function requireAdmin() {
   return supabase;
 }
 
-type TargetType = "post" | "comment";
+type TargetType = "post" | "comment" | "message";
 
 // 숨기고, 같은 대상에 들어온 열린 신고를 모두 '처리 완료'로
 export async function hideTarget(targetType: TargetType, targetId: number) {

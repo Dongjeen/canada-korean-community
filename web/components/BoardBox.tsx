@@ -4,7 +4,7 @@ import { BoardIcon } from "@/components/BoardIcon";
 import { NewBadge } from "@/components/NewBadge";
 import { ProvCode } from "@/components/ProvCode";
 import { PRICE_BOARDS } from "@/components/PostList";
-import { Panel } from "@/components/Panel";
+import { MoreLink, Panel } from "@/components/Panel";
 
 // 홈의 게시판별 최신 글 상자 (헤이코리안 같은 포털형). 제목 앞에 지역 이름, 뒤에 댓글 수
 export function BoardBox({ board, posts }: { board: { id: string; name: string; color: string; tint: string }; posts: LatestPost[] }) {
@@ -14,7 +14,8 @@ export function BoardBox({ board, posts }: { board: { id: string; name: string; 
         <span className="flex h-7 w-7 items-center justify-center rounded-md" style={{ backgroundColor: board.tint, color: board.color }}>
           <BoardIcon id={board.id} className="h-[18px] w-[18px]" />
         </span>
-        <h2 className="text-[15px] font-semibold">{board.name}</h2>
+        <h2 className="flex-1 text-[15px] font-semibold">{board.name}</h2>
+        <MoreLink href={`/all/${board.id}`} label={`${board.name} 더보기`} />
       </div>
       {posts.length === 0 ? (
         <p className="px-4 py-6 text-center text-[13.5px] text-mist">아직 글이 없어요.</p>
